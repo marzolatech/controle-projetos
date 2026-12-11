@@ -29,7 +29,7 @@ jobs:
           test -n "$APP_REMOTE_DIR" || { echo "Variável APP_REMOTE_DIR não definida"; exit 1; }
           test -n "$WEB_REMOTE_DIR" || { echo "Variável WEB_REMOTE_DIR não definida"; exit 1; }
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
