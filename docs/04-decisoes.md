@@ -14,12 +14,25 @@ Formato: data, decisão, motivo, status. Atualizar ao fim de cada conversa.
 | D6 | Deploy via GitHub Actions, produção só após merge aprovado | Revisão humana | Proposto |
 | D7 | Migrar para VPS/cloud dedicado antes de dados reais de clientes | Hospedagem compartilhada não dá controle de SO/firewall/isolamento | Proposto |
 
+## 2026-12-11
+
+| # | Decisão | Motivo | Status |
+|---|---|---|---|
+| D8 | Layout no servidor: código em `/home/marzolatech1/homolog-app` (fora da web) e `public/` em `public_html/homolog`; `index.php` ajustado no deploy | O painel só aceita raiz de subdomínio dentro de `public_html` | Decidido |
+| D9 | Deploy por `lftp` direto no workflow, sem ação de terceiros, com FTPS obrigatório (host `marzolatech1.websiteseguro.com`, porta 21) e verificação de certificado | Nenhum código de terceiros toca na senha; FTP puro descartado | Decidido |
+| D10 | Segredos: `FTP_*` nos Environment secrets do GitHub; senhas de banco, e-mail e `APP_KEY` só no `.env` do servidor; tudo também no gerenciador de senhas | Mínimo de exposição | Decidido |
+| D11 | PHP 8.4 na hospedagem; Laravel 13 (suporta PHP 8.3 a 8.5) | Compatibilidade com pacotes de terceiros | Decidido |
+| D12 | Homologação com HTTPS obrigatório, senha de acesso (`.htpasswd`), `noindex` e cabeçalhos de segurança | Ambiente exposto à internet | Decidido |
+| D13 | **Exceção temporária (risco aceito):** `main` protegida exigindo pull request, mas com 0 aprovações | Único usuário do repositório; reavaliar ao entrar a segunda pessoa (segregação de funções, ISO 27001 A.5.3) | Aceito, revisar |
+| D14 | Usuário de FTP do deploy enxerga a home inteira da conta | Limitação da hospedagem; mitigado por FTPS, senha exclusiva e troca a cada 90 dias | Aceito, revisar na migração |
+| D15 | Arquivos de assistente de IA (AGENTS.md, CLAUDE.md) e workflows do esqueleto upstream do Laravel (auto-merge do Dependabot, issues, changelog) não entram no repositório | Evitam integração automática e instruções externas | Decidido |
+
 ## Pendências para verificar
-- Plano permite SSH? Composer disponível? Versão do PHP compatível com a versão do Laravel escolhida?
+- Saídas do SSH (`php -v`, `php -m`, caminho do binário, `htpasswd`) para conferir extensões e preparar o agendador.
 - Apontar subdomínio para a pasta `public` do Laravel (fora de `public_html`).
-- Ativar o backup da hospedagem (hoje aparece desativado).
+- Backup: manual por enquanto; ativar o automático antes de dados reais.
 - 2FA na conta da hospedagem, no webmail e no GitHub.
-- Definir se a certificação ISO 27001 é do nosso próprio serviço (SGSI da Marzola Tech) ou apenas apoio aos clientes.
+- Fora de escopo por ora: certificação ISO 27001 da Marzola Tech (a norma é padrão de construção).
 
 ## Mapeamento inicial das normas
 
