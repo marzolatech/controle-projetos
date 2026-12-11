@@ -39,12 +39,20 @@ Os testes usam SQLite em memória (definido no `phpunit.xml`); não precisam do 
 
 ## Como o deploy funciona
 
-1. Um pull request é aprovado e integrado na `main`.
-2. O workflow `Deploy homologação` monta o pacote: instala as dependências de produção, separa o código (`homolog-app`) da parte pública, ajusta o `index.php` e junta as regras de acesso da homologação ao `.htaccess`.
-3. O pacote é enviado por **FTPS** com `lftp`. O envio falha se a conexão não for criptografada ou se o certificado não for válido.
-4. O deploy **não apaga** nada no servidor e **nunca** toca em `.env`, `.htpasswd` nem em `storage/logs`.
+O deploy é **manual** e só funciona com a **janela de SSH aberta** no painel da Locaweb (o SSH fecha sozinho depois de 3 horas). O FTP da hospedagem não tem criptografia, então não é usado.
 
-Arquivos do deploy: `.github/workflows/deploy-homologacao.yml`, `deploy/homologacao/htaccess-prepend.conf` e `deploy/homologacao/env.homologacao.example`. O `.env.example` da raiz é só para desenvolvimento local.
+1. No painel da Locaweb, abrir o SSH.
+2. No GitHub: *Actions → Deploy homologação → Run workflow*. Opções:
+   - **simulação** (marcada por padrão): mostra o que mudaria, sem alterar nada;
+   - **rodar migrations**: executa `php8.4 artisan migrate --force` no fim;
+   - **backup solicitado**: obrigatório para migrations (backup manual no painel antes).
+3. O workflow monta o pacote (dependências de produção, código fora da web + `public/`, `index.php` ajustado, regras de acesso da homologação no `.htaccess`), conecta por SSH com uma chave dedicada e envia com `rsync`.
+
+O envio só transfere o que mudou, remove do servidor o que saiu do código e **preserva** `.env`, `.htpasswd`, `storage/` (dados, logs, sessões) e `.well-known/`. Ao final roda `optimize`, se o `.env` já existir.
+
+Segurança do deploy: chave SSH exclusiva (com `restrict` no servidor), servidor identificado por impressão digital fixa (sem confiar na primeira conexão), caminhos de destino limitados por uma lista fixa no workflow, e a chave é apagada do executor ao terminar.
+
+Arquivos: `.github/workflows/deploy-homologacao.yml`, `deploy/homologacao/htaccess-prepend.conf` e `deploy/homologacao/env.homologacao.example`. O `.env.example` da raiz é só para desenvolvimento local.
 
 ### Configuração no GitHub (uma vez)
 
@@ -52,38 +60,36 @@ Em *Settings → Environments → homologacao*:
 
 | Tipo | Nome | Valor |
 |---|---|---|
-| Secret | `FTP_HOST` | host FTPS da hospedagem |
-| Secret | `FTP_USER` | usuário de FTP exclusivo do deploy |
-| Secret | `FTP_PASS` | senha desse usuário |
+| Secret | `SSH_PRIVATE_KEY` | chave **privada** do deploy (arquivo inteiro, com as linhas BEGIN e END) |
+| Variável | `SSH_HOST` | host do SSH/SFTP da hospedagem |
+| Variável | `SSH_USER` | `marzolatech1` |
+| Variável | `SSH_PORT` | `22` |
+| Variável | `SSH_KNOWN_HOSTS` | saída de `ssh-keyscan -t ed25519 HOST` (linha pública) |
 | Variável | `APP_REMOTE_DIR` | `homolog-app` |
 | Variável | `WEB_REMOTE_DIR` | `public_html/homolog` |
 
+Os secrets antigos `FTP_HOST`, `FTP_USER` e `FTP_PASS` devem ser **removidos**, e o usuário FTP `homologdeploy` apagado no painel.
+
+### Chave de deploy (uma vez)
+
+No computador: `ssh-keygen -t ed25519 -f "$HOME\.ssh\deploy_homolog" -C "deploy-homologacao-github"` (sem passphrase). No servidor, acrescentar a linha da chave **pública** em `~/.ssh/authorized_keys` com o prefixo `restrict `. A chave privada vai apenas para o secret acima e para o gerenciador de senhas.
+
 ### Primeira vez no servidor
 
-Antes do primeiro deploy, em uma janela de SSH (3 horas):
+1. Em uma janela de SSH, criar a senha de acesso da homologação: `htpasswd -c /home/marzolatech1/homolog-app/.htpasswd NOME_DO_USUARIO` (sem esse arquivo o site responde erro 500, de propósito).
+2. Rodar o workflow em **simulação** e conferir a lista. Depois rodar de verdade (sem simulação, sem migrations).
+3. No gerenciador de arquivos do painel, copiar `homolog-app/.env.homologacao.example` para `homolog-app/.env` e preencher à mão (banco, e-mail). Permissão 600.
+4. No SSH, em `/home/marzolatech1/homolog-app`: `php8.4 artisan key:generate`.
+5. Solicitar o backup manual no painel e rodar o workflow de novo, agora com **migrations** (e backup confirmado).
 
-1. Criar a senha de acesso da homologação: `htpasswd -c /home/marzolatech1/homolog-app/.htpasswd NOME_DO_USUARIO`
-   (sem esse arquivo o site responde erro 500, de propósito: fica fechado).
-
-Depois do primeiro deploy:
-
-1. No gerenciador de arquivos do painel, copiar `homolog-app/.env.homologacao.example` para `homolog-app/.env` e preencher à mão (banco, e-mail). Permissão 600.
-2. Em uma janela de SSH, dentro de `/home/marzolatech1/homolog-app`. No servidor da Locaweb o PHP da linha de comando é o binário `php8.4` (o comando `php` puro não existe, e o Composer também não está instalado):
-   ```bash
-   php8.4 artisan key:generate
-   php8.4 artisan migrate --force
-   chmod -R u+rwX,g+rX storage bootstrap/cache
-   php8.4 artisan optimize
-   ```
-3. Solicitar um backup manual no painel **antes** de cada migration.
+No servidor da Locaweb o PHP da linha de comando é o binário `php8.4` (o `php` puro não existe, e o Composer não está instalado).
 
 ### Releases seguintes
 
-- Se o pull request tem migrations: backup manual, abrir janela de SSH e rodar `php8.4 artisan migrate --force` e `php8.4 artisan optimize`.
-- Se não tem: nenhuma ação no servidor.
+Abrir o SSH, rodar o workflow (primeiro em simulação, se houver dúvida). Se o pull request tem migrations: backup manual antes e marcar as duas opções.
 
 ## Limitações conhecidas
 
-- O deploy envia o pacote inteiro a cada vez (sem apagar arquivos removidos). Se ficar lento, passamos a enviar o `vendor` só quando o `composer.lock` mudar.
-- Arquivos removidos do código continuam no servidor até serem apagados à mão.
+- O deploy exige a janela de SSH aberta (decisão de segurança, mas também limitação da hospedagem).
+- Arquivos colocados à mão na pasta do site (`public_html/homolog`) são removidos no próximo deploy, exceto `.well-known/`.
 - A hospedagem compartilhada não serve para dados reais de clientes (ver `docs/03-seguranca-e-lgpd.md`).
