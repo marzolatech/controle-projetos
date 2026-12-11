@@ -127,6 +127,10 @@ jobs:
             echo "  StrictHostKeyChecking yes"
             echo "  UserKnownHostsFile $HOME/.ssh/known_hosts"
             echo "  ConnectTimeout 20"
+            # Algoritmos que o servidor da Locaweb aceitou nos testes (o padrão causou "Corrupted MAC" em um cliente)
+            echo "  Ciphers aes256-ctr"
+            echo "  MACs hmac-sha2-256"
+            echo "  HostKeyAlgorithms ssh-ed25519"
           } > "$HOME/.ssh/config"
           ssh alvo 'echo conexao-ok' || { echo "Sem conexão: a janela de SSH da Locaweb está aberta? A chave e a impressão digital do servidor conferem?"; exit 1; }
 
