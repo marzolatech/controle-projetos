@@ -29,6 +29,7 @@ Formato: data, decisão, motivo, status. Atualizar ao fim de cada conversa.
 | D16 | No servidor, comandos do artisan usam o binário `php8.4` (PHP 8.4.28, extensões do Laravel conferidas); `htpasswd` disponível; sem Composer no servidor | Verificado por SSH em 2026-12-11 | Decidido |
 | D17 | O envio usa `--delete` com proteção de `.env`, `.htpasswd`, `storage/` e `.well-known/`, e os caminhos de destino são limitados por uma lista fixa no workflow. Modo simulação é o padrão | Evita apagar dados do servidor ou outro site da conta por erro de configuração | Decidido |
 | D18 | O usuário FTP `homologdeploy` e os secrets `FTP_*` serão removidos | Conta que só fala FTP sem criptografia é risco sem benefício | A fazer |
+| D19 | Conexão SSH fixada em `aes256-ctr` + `hmac-sha2-256` + chave de host ed25519. Chave de deploy testada em 2026-12-11 (login por chave aceito; sem terminal interativo por causa do `restrict`) | O padrão do cliente Windows falhou com "Corrupted MAC"; esta combinação conectou | Decidido |
 
 ## Pendências para verificar
 - Saídas do SSH (`php -v`, `php -m`, caminho do binário, `htpasswd`) para conferir extensões e preparar o agendador.
