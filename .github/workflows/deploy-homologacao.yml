@@ -1,11 +1,23 @@
 name: Deploy homologação
 
-# Roda após o merge na main (ou manualmente). Usa FTPS e falha se a conexão
-# não for criptografada ou se o certificado não for válido.
+# Disparo MANUAL. Só funciona com a janela de SSH aberta no painel da Locaweb
+# (o SSH fecha sozinho depois de 3 horas, e isso é parte da proteção).
+# Transporte: SSH com chave dedicada, servidor identificado por impressão digital fixa.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      simulacao:
+        description: 'Simulação: mostra o que mudaria, sem alterar nada no servidor'
+        type: boolean
+        default: true
+      rodar_migrations:
+        description: 'Rodar php artisan migrate --force depois do envio'
+        type: boolean
+        default: false
+      backup_solicitado:
+        description: 'Confirmo que solicitei o backup manual no painel (obrigatório para migrations)'
+        type: boolean
+        default: false
 
 concurrency:
   group: deploy-homologacao
@@ -16,18 +28,28 @@ permissions:
 
 jobs:
   deploy:
-    name: Montar pacote e enviar por FTPS
+    name: Montar pacote e enviar por SSH
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     environment: homologacao
     env:
       APP_REMOTE_DIR: ${{ vars.APP_REMOTE_DIR }}
       WEB_REMOTE_DIR: ${{ vars.WEB_REMOTE_DIR }}
+      SIMULACAO: ${{ inputs.simulacao }}
+      RODAR_MIGRATIONS: ${{ inputs.rodar_migrations }}
+      BACKUP_SOLICITADO: ${{ inputs.backup_solicitado }}
     steps:
-      - name: Conferir variáveis do ambiente
+      - name: Conferir parâmetros e caminhos
         run: |
-          test -n "$APP_REMOTE_DIR" || { echo "Variável APP_REMOTE_DIR não definida"; exit 1; }
-          test -n "$WEB_REMOTE_DIR" || { echo "Variável WEB_REMOTE_DIR não definida"; exit 1; }
+          set -euo pipefail
+          # Trava: só estes destinos são aceitos na homologação (o envio usa --delete)
+          case "${APP_REMOTE_DIR}|${WEB_REMOTE_DIR}" in
+            "homolog-app|public_html/homolog") ;;
+            *) echo "Caminhos fora do permitido para a homologação."; exit 1 ;;
+          esac
+          if [ "$RODAR_MIGRATIONS" = "true" ] && [ "$SIMULACAO" != "true" ] && [ "$BACKUP_SOLICITADO" != "true" ]; then
+            echo "Migrations exigem a confirmação do backup manual."; exit 1
+          fi
 
       - uses: actions/checkout@v7
         with:
@@ -78,28 +100,76 @@ jobs:
           # Nada de segredos ou arquivos de desenvolvimento no pacote
           ! find build/app build/web -maxdepth 1 \( -name '.env' -o -name '.htpasswd' -o -name 'auth.json' \) | grep -q .
 
-      - name: Instalar lftp
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
-
-      - name: Enviar por FTPS
+      - name: Configurar SSH
         env:
-          FTP_HOST: ${{ secrets.FTP_HOST }}
-          FTP_USER: ${{ secrets.FTP_USER }}
-          FTP_PASS: ${{ secrets.FTP_PASS }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ vars.SSH_HOST }}
+          SSH_USER: ${{ vars.SSH_USER }}
+          SSH_PORT: ${{ vars.SSH_PORT }}
+          SSH_KNOWN_HOSTS: ${{ vars.SSH_KNOWN_HOSTS }}
         run: |
           set -euo pipefail
-          # Configurações lidas antes da conexão. Sem segredos.
-          cat > "$HOME/.lftprc" <<'RC'
-          set ftp:ssl-force true
-          set ftp:ssl-protect-data true
-          set ftp:ssl-protect-list true
-          set ssl:verify-certificate yes
-          set ssl:check-hostname yes
-          set net:max-retries 3
-          set net:timeout 30
-          set cmd:fail-exit yes
-          RC
-          lftp -u "$FTP_USER,$FTP_PASS" \
-            -e "mirror --reverse --parallel=4 --no-perms --verbose=1 build/app '$APP_REMOTE_DIR'; mirror --reverse --parallel=4 --no-perms --verbose=1 build/web '$WEB_REMOTE_DIR'; bye" \
-            "ftp://$FTP_HOST"
-          rm -f "$HOME/.lftprc"
+          for v in SSH_PRIVATE_KEY SSH_HOST SSH_USER SSH_PORT SSH_KNOWN_HOSTS; do
+            test -n "${!v}" || { echo "Falta configurar: $v"; exit 1; }
+          done
+          umask 077
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$HOME/.ssh/deploy_key"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          {
+            echo "Host alvo"
+            echo "  HostName $SSH_HOST"
+            echo "  User $SSH_USER"
+            echo "  Port $SSH_PORT"
+            echo "  IdentityFile $HOME/.ssh/deploy_key"
+            echo "  IdentitiesOnly yes"
+            echo "  BatchMode yes"
+            echo "  StrictHostKeyChecking yes"
+            echo "  UserKnownHostsFile $HOME/.ssh/known_hosts"
+            echo "  ConnectTimeout 20"
+          } > "$HOME/.ssh/config"
+          ssh alvo 'echo conexao-ok' || { echo "Sem conexão: a janela de SSH da Locaweb está aberta? A chave e a impressão digital do servidor conferem?"; exit 1; }
+
+      - name: Enviar com rsync
+        run: |
+          set -euo pipefail
+          OPTS=(-rltz --checksum --delete --human-readable --stats --itemize-changes
+                --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r --no-owner --no-group -e ssh)
+          if [ "$SIMULACAO" = "true" ]; then OPTS+=(--dry-run); echo "SIMULAÇÃO: nada será alterado."; fi
+
+          # Código (fora da web). Dados do servidor ficam protegidos contra o --delete.
+          rsync "${OPTS[@]}" \
+            --filter='P /.env' --filter='P /.htpasswd' \
+            --filter='P /storage/app/**' --filter='P /storage/logs/**' \
+            --filter='P /storage/framework/sessions/**' --filter='P /storage/framework/cache/**' \
+            --filter='P /storage/framework/views/**' \
+            build/app/ "alvo:${APP_REMOTE_DIR}/"
+
+          # Parte pública
+          rsync "${OPTS[@]}" \
+            --filter='P /.well-known/**' \
+            build/web/ "alvo:${WEB_REMOTE_DIR}/"
+
+      - name: Pós-deploy no servidor
+        if: ${{ inputs.simulacao != true }}
+        run: |
+          set -euo pipefail
+          ssh alvo bash -s -- "$APP_REMOTE_DIR" "$RODAR_MIGRATIONS" <<'REMOTE'
+          set -euo pipefail
+          cd "$1"
+          PHP=php8.4
+          chmod -R u+rwX,g+rX storage bootstrap/cache
+          if [ -f .env ] && grep -q '^APP_KEY=base64:' .env; then
+            [ "$(stat -c %a .env)" = "600" ] || echo "AVISO: .env deveria ter permissão 600"
+            if [ "$2" = "true" ]; then $PHP artisan migrate --force; fi
+            $PHP artisan optimize:clear
+            $PHP artisan optimize
+            echo "Pós-deploy concluído."
+          else
+            echo "AVISO: .env ou APP_KEY ausente. Migrations e optimize não foram executados."
+          fi
+          REMOTE
+
+      - name: Remover a chave do executor
+        if: always()
+        run: rm -f "$HOME/.ssh/deploy_key" "$HOME/.ssh/config" "$HOME/.ssh/known_hosts"

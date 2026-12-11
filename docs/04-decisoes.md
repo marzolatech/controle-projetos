@@ -19,14 +19,16 @@ Formato: data, decisão, motivo, status. Atualizar ao fim de cada conversa.
 | # | Decisão | Motivo | Status |
 |---|---|---|---|
 | D8 | Layout no servidor: código em `/home/marzolatech1/homolog-app` (fora da web) e `public/` em `public_html/homolog`; `index.php` ajustado no deploy | O painel só aceita raiz de subdomínio dentro de `public_html` | Decidido |
-| D9 | Deploy por `lftp` direto no workflow, sem ação de terceiros, com FTPS obrigatório (host `marzolatech1.websiteseguro.com`, porta 21) e verificação de certificado | Nenhum código de terceiros toca na senha; FTP puro descartado | Decidido |
-| D10 | Segredos: `FTP_*` nos Environment secrets do GitHub; senhas de banco, e-mail e `APP_KEY` só no `.env` do servidor; tudo também no gerenciador de senhas | Mínimo de exposição | Decidido |
+| D9 | Deploy por **SSH com rsync**, disparado manualmente durante a janela de SSH (3 h) da Locaweb. FTP e FTPS descartados: o FTP da hospedagem não tem TLS (verificado em 2026-12-11) | Transporte criptografado; a janela de SSH funciona como trava extra | Decidido |
+| D10 | Segredos: `SSH_PRIVATE_KEY` nos Environment secrets do GitHub; host, usuário, porta e impressão digital do servidor como variáveis (não secretas); senhas de banco e e-mail e `APP_KEY` só no `.env` do servidor; tudo também no gerenciador de senhas | Mínimo de exposição | Decidido |
 | D11 | PHP 8.4 na hospedagem; Laravel 13 (suporta PHP 8.3 a 8.5) | Compatibilidade com pacotes de terceiros | Decidido |
 | D12 | Homologação com HTTPS obrigatório, senha de acesso (`.htpasswd`), `noindex` e cabeçalhos de segurança | Ambiente exposto à internet | Decidido |
 | D13 | **Exceção temporária (risco aceito):** `main` protegida exigindo pull request, mas com 0 aprovações | Único usuário do repositório; reavaliar ao entrar a segunda pessoa (segregação de funções, ISO 27001 A.5.3) | Aceito, revisar |
-| D14 | Usuário de FTP do deploy enxerga a home inteira da conta | Limitação da hospedagem; mitigado por FTPS, senha exclusiva e troca a cada 90 dias | Aceito, revisar na migração |
+| D14 | A chave de deploy entra como o usuário principal da hospedagem (único com SSH), com `restrict` em `authorized_keys`. Só funciona com a janela de SSH aberta | Limitação da hospedagem; mitigado pela chave exclusiva, impressão digital fixa e janela temporária. Rever na migração para VPS (usuário próprio, sem shell interativo) | Aceito, revisar |
 | D15 | Arquivos de assistente de IA (AGENTS.md, CLAUDE.md) e workflows do esqueleto upstream do Laravel (auto-merge do Dependabot, issues, changelog) não entram no repositório | Evitam integração automática e instruções externas | Decidido |
 | D16 | No servidor, comandos do artisan usam o binário `php8.4` (PHP 8.4.28, extensões do Laravel conferidas); `htpasswd` disponível; sem Composer no servidor | Verificado por SSH em 2026-12-11 | Decidido |
+| D17 | O envio usa `--delete` com proteção de `.env`, `.htpasswd`, `storage/` e `.well-known/`, e os caminhos de destino são limitados por uma lista fixa no workflow. Modo simulação é o padrão | Evita apagar dados do servidor ou outro site da conta por erro de configuração | Decidido |
+| D18 | O usuário FTP `homologdeploy` e os secrets `FTP_*` serão removidos | Conta que só fala FTP sem criptografia é risco sem benefício | A fazer |
 
 ## Pendências para verificar
 - Saídas do SSH (`php -v`, `php -m`, caminho do binário, `htpasswd`) para conferir extensões e preparar o agendador.
