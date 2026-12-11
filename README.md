@@ -68,18 +68,18 @@ Antes do primeiro deploy, em uma janela de SSH (3 horas):
 Depois do primeiro deploy:
 
 1. No gerenciador de arquivos do painel, copiar `homolog-app/.env.homologacao.example` para `homolog-app/.env` e preencher à mão (banco, e-mail). Permissão 600.
-2. Em uma janela de SSH, dentro de `/home/marzolatech1/homolog-app`:
+2. Em uma janela de SSH, dentro de `/home/marzolatech1/homolog-app`. No servidor da Locaweb o PHP da linha de comando é o binário `php8.4` (o comando `php` puro não existe, e o Composer também não está instalado):
    ```bash
-   php artisan key:generate
-   php artisan migrate --force
+   php8.4 artisan key:generate
+   php8.4 artisan migrate --force
    chmod -R u+rwX,g+rX storage bootstrap/cache
-   php artisan optimize
+   php8.4 artisan optimize
    ```
 3. Solicitar um backup manual no painel **antes** de cada migration.
 
 ### Releases seguintes
 
-- Se o pull request tem migrations: backup manual, abrir janela de SSH e rodar `php artisan migrate --force` e `php artisan optimize`.
+- Se o pull request tem migrations: backup manual, abrir janela de SSH e rodar `php8.4 artisan migrate --force` e `php8.4 artisan optimize`.
 - Se não tem: nenhuma ação no servidor.
 
 ## Limitações conhecidas

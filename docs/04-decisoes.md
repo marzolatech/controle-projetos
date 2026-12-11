@@ -26,6 +26,7 @@ Formato: data, decisão, motivo, status. Atualizar ao fim de cada conversa.
 | D13 | **Exceção temporária (risco aceito):** `main` protegida exigindo pull request, mas com 0 aprovações | Único usuário do repositório; reavaliar ao entrar a segunda pessoa (segregação de funções, ISO 27001 A.5.3) | Aceito, revisar |
 | D14 | Usuário de FTP do deploy enxerga a home inteira da conta | Limitação da hospedagem; mitigado por FTPS, senha exclusiva e troca a cada 90 dias | Aceito, revisar na migração |
 | D15 | Arquivos de assistente de IA (AGENTS.md, CLAUDE.md) e workflows do esqueleto upstream do Laravel (auto-merge do Dependabot, issues, changelog) não entram no repositório | Evitam integração automática e instruções externas | Decidido |
+| D16 | No servidor, comandos do artisan usam o binário `php8.4` (PHP 8.4.28, extensões do Laravel conferidas); `htpasswd` disponível; sem Composer no servidor | Verificado por SSH em 2026-12-11 | Decidido |
 
 ## Pendências para verificar
 - Saídas do SSH (`php -v`, `php -m`, caminho do binário, `htpasswd`) para conferir extensões e preparar o agendador.
