@@ -1,0 +1,105 @@
+name: Deploy homologação
+
+# Roda após o merge na main (ou manualmente). Usa FTPS e falha se a conexão
+# não for criptografada ou se o certificado não for válido.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-homologacao
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Montar pacote e enviar por FTPS
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: homologacao
+    env:
+      APP_REMOTE_DIR: ${{ vars.APP_REMOTE_DIR }}
+      WEB_REMOTE_DIR: ${{ vars.WEB_REMOTE_DIR }}
+    steps:
+      - name: Conferir variáveis do ambiente
+        run: |
+          test -n "$APP_REMOTE_DIR" || { echo "Variável APP_REMOTE_DIR não definida"; exit 1; }
+          test -n "$WEB_REMOTE_DIR" || { echo "Variável WEB_REMOTE_DIR não definida"; exit 1; }
+
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_mysql, xml, ctype, fileinfo, tokenizer, openssl, curl
+          coverage: none
+          tools: composer:v2
+
+      - name: Instalar dependências de produção
+        run: composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader
+
+      - name: Montar pacote
+        run: |
+          set -euo pipefail
+          rm -rf build
+          mkdir -p build/app build/web
+
+          # Código da aplicação: tudo, menos public, testes, documentação e segredos
+          tar cf - --no-wildcards-match-slash \
+            --exclude='./vendor/*/*/tests' --exclude='./vendor/*/*/Tests' \
+            --exclude='./vendor/*/*/docs' --exclude='./vendor/*/*/examples' \
+            --exclude='./build' --exclude='./public' --exclude='./tests' \
+            --exclude='./docs' --exclude='./deploy' --exclude='.git' \
+            --exclude='./.github' --exclude='./node_modules' --exclude='./.env' --exclude='./.env.example' \
+            --exclude='./phpunit.xml' --exclude='./storage/logs/*.log' . \
+            | tar xf - -C build/app
+
+          # Modelo de .env da homologação (sem segredos), para copiar à mão no servidor
+          cp deploy/homologacao/env.homologacao.example build/app/.env.homologacao.example
+
+          # Parte pública: vai para a raiz do subdomínio
+          cp -a public/. build/web/
+
+          # index.php passa a apontar para a pasta do código, no servidor
+          APP_FROM_WEB=$(python3 -c "import os,sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))" "$APP_REMOTE_DIR" "$WEB_REMOTE_DIR")
+          sed -i "s#__DIR__\\.'/\\.\\./#__DIR__.'/${APP_FROM_WEB}/#g" build/web/index.php
+          test "$(grep -c "${APP_FROM_WEB}/" build/web/index.php)" -eq 3 || { echo "Ajuste do index.php falhou"; exit 1; }
+          ! grep -q "'/../" build/web/index.php
+
+          # Regras de acesso da homologação antes do .htaccess do Laravel
+          cat deploy/homologacao/htaccess-prepend.conf build/web/.htaccess > build/web/.htaccess.new
+          mv build/web/.htaccess.new build/web/.htaccess
+
+          # Nada de segredos ou arquivos de desenvolvimento no pacote
+          ! find build/app build/web -maxdepth 1 \( -name '.env' -o -name '.htpasswd' -o -name 'auth.json' \) | grep -q .
+
+      - name: Instalar lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Enviar por FTPS
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASS: ${{ secrets.FTP_PASS }}
+        run: |
+          set -euo pipefail
+          # Configurações lidas antes da conexão. Sem segredos.
+          cat > "$HOME/.lftprc" <<'RC'
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ftp:ssl-protect-list true
+          set ssl:verify-certificate yes
+          set ssl:check-hostname yes
+          set net:max-retries 3
+          set net:timeout 30
+          set cmd:fail-exit yes
+          RC
+          lftp -u "$FTP_USER,$FTP_PASS" \
+            -e "mirror --reverse --parallel=4 --no-perms --verbose=1 build/app '$APP_REMOTE_DIR'; mirror --reverse --parallel=4 --no-perms --verbose=1 build/web '$WEB_REMOTE_DIR'; bye" \
+            "ftp://$FTP_HOST"
+          rm -f "$HOME/.lftprc"
