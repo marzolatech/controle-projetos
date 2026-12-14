@@ -99,6 +99,17 @@ php8.4 artisan app:criar-admin --nome="Seu Nome" --email=voce@exemplo.com.br
 
 O comando só funciona enquanto não existir nenhum usuário. No primeiro login o sistema exige ativar o 2FA (QR code no aplicativo autenticador) e mostra os códigos de recuperação uma única vez: guarde-os no gerenciador de senhas.
 
+## Empresas e usuários
+
+Depois de entrar como administrador: **Painel → Empresas e usuários**.
+
+1. *Nova empresa* (nome e CNPJ opcional).
+2. Na página da empresa, *Gerar link de convite* (nome e e-mail do usuário). O link vale 24 horas, serve uma vez e **aparece só nessa tela**: copie e envie por um canal seguro.
+3. O usuário abre o link, define a senha e, no primeiro acesso, ativa o 2FA.
+4. Cada empresa tem no máximo 5 usuários (convites pendentes contam). É possível revogar convites e desativar usuários ou a empresa inteira.
+
+Conferir a integridade da trilha de auditoria: `php8.4 artisan app:verificar-auditoria` (no servidor, com o SSH aberto).
+
 ## Limitações conhecidas
 
 - O deploy exige a janela de SSH aberta (decisão de segurança, mas também limitação da hospedagem).

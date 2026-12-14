@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\ContaAtiva;
+use App\Http\Middleware\ExigirAdmin;
 use App\Http\Middleware\ExigirDoisFatores;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
@@ -17,7 +19,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             SecurityHeaders::class,
         ]);
-        $middleware->alias(['2fa' => ExigirDoisFatores::class]);
+        $middleware->alias([
+            '2fa' => ExigirDoisFatores::class,
+            'conta-ativa' => ContaAtiva::class,
+            'admin' => ExigirAdmin::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

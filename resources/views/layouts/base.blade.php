@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
-<main class="cartao">
+<main class="cartao @yield('classe')">
     <h1>@yield('titulo')</h1>
     @yield('conteudo')
 </main>
