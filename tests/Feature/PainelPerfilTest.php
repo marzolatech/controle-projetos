@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Auditoria;
 use App\Models\Empresa;
+use App\Models\Item;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -252,5 +253,61 @@ class PainelPerfilTest extends TestCase
             ->assertSee('Convites pendentes')
             ->assertSee('data-modal="nova-empresa"', false)
             ->assertSee('Alfa');
+    }
+
+    public function test_layout_tem_abas_busca_gaveta_hamburguer_e_ambiente(): void
+    {
+        $this->como($this->usuario())->get('/painel')->assertOk()
+            ->assertSee('class="barra-abas"', false)
+            ->assertSee('id="gaveta"', false)
+            ->assertSee('id="alternar-menu"', false)
+            ->assertSee('name="q"', false)
+            ->assertSee('id="relogio"', false)
+            ->assertSee('Ambiente: Homologação');
+    }
+
+    public function test_trilho_mostra_as_paginas_da_secao_atual(): void
+    {
+        $u = $this->usuario();
+
+        $this->como($u)->get('/equipe/cargos')->assertOk()->assertSee('Cargos e permissões');
+        $html = $this->como($u)->get('/painel')->getContent();
+        $trilho = substr($html, strpos($html, 'id="menu-lateral"'), 900);
+        $this->assertStringContainsString('title="Painel"', $trilho);
+        $this->assertStringNotContainsString('Cargos e permissões', $trilho);
+    }
+
+    public function test_admin_do_sistema_ve_a_aba_empresas_e_nao_as_de_projeto(): void
+    {
+        $admin = User::factory()->comDoisFatores()->create(['is_admin' => true, 'empresa_id' => null]);
+
+        $html = $this->actingAs($admin)->get('/painel')->assertOk()->getContent();
+        $this->assertStringContainsString('Empresas', $html);
+        $this->assertStringNotContainsString(route('projetos.index'), $html);
+        $this->assertStringNotContainsString(route('itens.index'), $html);
+    }
+
+    public function test_cartoes_do_painel_refletem_itens_e_revisoes_da_empresa(): void
+    {
+        $u = $this->usuario();
+        $this->como($u)->post('/itens', ['descricao' => 'Peça', 'tipo' => 'peca_fabricada', 'unidade' => 'un', 'controle' => 'nenhum']);
+
+        $this->como($u)->get('/painel')->assertOk()
+            ->assertSee('Revisões em aberto')
+            ->assertSee('Pendente')
+            ->assertSee('Itens por tipo')
+            ->assertSee('Peça fabricada');
+    }
+
+    public function test_selo_de_pendencias_so_para_quem_libera(): void
+    {
+        $dono = $this->usuario();
+        $this->como($dono)->post('/itens', ['descricao' => 'Peça', 'tipo' => 'peca_fabricada', 'unidade' => 'un', 'controle' => 'nenhum']);
+        $item = Item::firstOrFail();
+        $this->como($dono)->post("/itens/{$item->id}/revisoes/A/enviar");
+
+        $this->como($dono)->get('/painel')->assertSee('aguardando liberação');
+        $leitor = $this->usuario('Leitor', $dono->empresa);
+        $this->como($leitor)->get('/painel')->assertDontSee('class="selo"', false);
     }
 }

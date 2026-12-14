@@ -2,6 +2,9 @@
 
 return [
 
+    // Rotulo do ambiente mostrado no topo (Homologacao, Producao).
+    'ambiente' => env('APP_AMBIENTE', 'Homologação'),
+
     /*
      * Dispositivo confiavel: depois de um 2FA valido, o usuario pode marcar "confiar neste
      * dispositivo" e nao sera desafiado de novo neste navegador por este numero de dias.

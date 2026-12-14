@@ -1,9 +1,7 @@
 (function () {
     'use strict';
-    var CHAVE = 'menu-recolhido';
+    var CHAVE = 'trilho-expandido';
     var corpo = document.body;
-    var botao = document.getElementById('alternar-menu');
-    if (!botao) { return; }
 
     function ler() {
         try { return window.localStorage.getItem(CHAVE); } catch (e) { return null; }
@@ -11,22 +9,58 @@
     function gravar(valor) {
         try { window.localStorage.setItem(CHAVE, valor); } catch (e) { /* preferencia opcional */ }
     }
-    function aplicar(recolhido) {
-        corpo.classList.toggle('menu-recolhido', recolhido);
-        botao.setAttribute('aria-expanded', recolhido ? 'false' : 'true');
+
+    // Trilho de icones a esquerda: mostra ou esconde os nomes.
+    var botaoTrilho = document.getElementById('alternar-trilho');
+    function aplicarTrilho(expandido) {
+        corpo.classList.toggle('trilho-expandido', expandido);
+        if (botaoTrilho) { botaoTrilho.setAttribute('aria-expanded', expandido ? 'true' : 'false'); }
+    }
+    aplicarTrilho(ler() === '1');
+    if (botaoTrilho) {
+        botaoTrilho.addEventListener('click', function () {
+            var expandido = !corpo.classList.contains('trilho-expandido');
+            aplicarTrilho(expandido);
+            gravar(expandido ? '1' : '0');
+        });
     }
 
-    var salvo = ler();
-    aplicar(salvo === null ? window.innerWidth < 800 : salvo === '1');
+    // Gaveta (menu hamburguer) para tela estreita ou celular na horizontal.
+    var gaveta = document.getElementById('gaveta');
+    var fundo = document.getElementById('gaveta-fundo');
+    var hamburguer = document.getElementById('alternar-menu');
+    if (!gaveta || !fundo || !hamburguer) { return; }
 
-    // Em tela estreita o menu e uma camada: fecha ao escolher uma opcao.
-    document.getElementById('menu-lateral').addEventListener('click', function (e) {
-        if (window.innerWidth < 800 && e.target.closest('a')) { aplicar(true); }
+    function abrirGaveta(abrir) {
+        gaveta.hidden = !abrir;
+        fundo.hidden = !abrir;
+        hamburguer.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+        if (abrir) {
+            var primeiro = gaveta.querySelector('a');
+            if (primeiro) { primeiro.focus(); }
+        } else {
+            hamburguer.focus();
+        }
+    }
+
+    hamburguer.addEventListener('click', function () { abrirGaveta(gaveta.hidden); });
+    fundo.addEventListener('click', function () { abrirGaveta(false); });
+    gaveta.addEventListener('click', function (e) {
+        if (e.target.closest('[data-fechar-gaveta]')) { abrirGaveta(false); }
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !gaveta.hidden) { abrirGaveta(false); }
     });
 
-    botao.addEventListener('click', function () {
-        var recolhido = !corpo.classList.contains('menu-recolhido');
-        aplicar(recolhido);
-        gravar(recolhido ? '1' : '0');
+    // Ao girar a tela ou redimensionar para o layout largo, a gaveta fecha.
+    var compacto = window.matchMedia('(max-width: 959px), (max-height: 480px)');
+    function aoMudar(e) { if (!e.matches && !gaveta.hidden) { abrirGaveta(false); } }
+    if (compacto.addEventListener) { compacto.addEventListener('change', aoMudar); } else { compacto.addListener(aoMudar); }
+
+    // Menu da conta: fecha ao clicar fora.
+    document.addEventListener('click', function (e) {
+        document.querySelectorAll('details.conta[open]').forEach(function (d) {
+            if (!d.contains(e.target)) { d.removeAttribute('open'); }
+        });
     });
 })();
