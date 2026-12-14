@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Auditoria;
+use App\Models\Convite;
 use App\Models\Empresa;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -15,6 +17,8 @@ class EmpresaController extends Controller
     {
         return view('admin.empresas.index', [
             'empresas' => Empresa::query()->withCount('usuarios')->orderBy('nome')->get(),
+            'usuariosAtivos' => User::whereNotNull('empresa_id')->where('ativo', true)->count(),
+            'convitesPendentes' => Convite::pendentes()->count(),
         ]);
     }
 

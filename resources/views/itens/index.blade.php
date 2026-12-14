@@ -1,12 +1,12 @@
 @extends('layouts.app')
 @section('titulo', 'Itens')
-@section('classe', 'largo')
+@section('acoes-topo')
+    @can('itens.criar')
+        <button type="button" class="botao-icone" data-modal="novo-item">Novo item</button>
+    @endcan
+@endsection
 @section('conteudo')
     @include('_mensagens')
-    <p>
-        @can('itens.criar')<a class="botao" href="{{ route('itens.create') }}">Novo item</a>@endcan
-        <a href="{{ route('painel') }}">Painel</a> · <a href="{{ route('projetos.index') }}">Projetos</a>
-    </p>
     <form method="GET" action="{{ route('itens.index') }}" class="busca">
         <input type="search" name="q" value="{{ $busca }}" placeholder="Buscar por código ou descrição" aria-label="Buscar">
         <select name="tipo" aria-label="Tipo">
@@ -17,6 +17,7 @@
         </select>
         <button type="submit" class="secundario">Filtrar</button>
     </form>
+    <section class="painel-card">
     <table>
         <thead><tr><th>Código</th><th>Descrição</th><th>Tipo</th><th>Vigente</th><th>Em aberto</th></tr></thead>
         <tbody>
@@ -34,4 +35,12 @@
         @endforelse
         </tbody>
     </table>
+    </section>
+
+    @can('itens.criar')
+        <x-modal id="novo-item" titulo="Novo item" :abrir="$errors->any() && old('_modal') === 'novo-item'">
+            @include('_erros_modal', ['id' => 'novo-item'])
+            @include('itens._form', ['item' => new \App\Models\Item, 'projetoId' => null, 'travado' => false, 'modal' => 'novo-item'])
+        </x-modal>
+    @endcan
 @endsection

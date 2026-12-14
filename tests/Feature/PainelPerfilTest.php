@@ -214,4 +214,43 @@ class PainelPerfilTest extends TestCase
 
         $this->como($admin)->post('/configuracoes/empresa', ['logo' => $svg])->assertSessionHasErrors('logo');
     }
+
+    public function test_listas_trazem_janelas_modais_para_criar(): void
+    {
+        $u = $this->usuario();
+
+        $this->como($u)->get('/projetos')->assertOk()
+            ->assertSee('data-modal="novo-projeto"', false)
+            ->assertSee('<dialog class="modal" id="novo-projeto"', false);
+        $this->como($u)->get('/itens')->assertOk()
+            ->assertSee('data-modal="novo-item"', false)
+            ->assertSee('<dialog class="modal" id="novo-item"', false);
+    }
+
+    public function test_leitor_nao_ve_botao_nem_modal_de_criar(): void
+    {
+        $u = $this->usuario('Leitor');
+
+        $this->como($u)->get('/projetos')->assertOk()->assertDontSee('novo-projeto')->assertDontSee('<dialog', false);
+    }
+
+    public function test_modal_volta_aberto_com_o_erro_de_validacao(): void
+    {
+        $u = $this->usuario();
+
+        $this->como($u)->from('/projetos')->followingRedirects()
+            ->post('/projetos', ['_modal' => 'novo-projeto', 'nome' => ''])
+            ->assertSee('data-abrir', false);
+    }
+
+    public function test_admin_do_sistema_ve_cartoes_e_modal_de_nova_empresa(): void
+    {
+        $admin = User::factory()->comDoisFatores()->create(['is_admin' => true, 'empresa_id' => null]);
+        Empresa::create(['nome' => 'Alfa']);
+
+        $this->actingAs($admin)->get('/admin/empresas')->assertOk()
+            ->assertSee('Convites pendentes')
+            ->assertSee('data-modal="nova-empresa"', false)
+            ->assertSee('Alfa');
+    }
 }

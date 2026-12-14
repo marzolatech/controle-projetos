@@ -15,9 +15,12 @@ use Illuminate\View\View;
 
 class ProjetoController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('projetos.index', ['projetos' => Projeto::with('responsavel')->orderBy('codigo')->get()]);
+        return view('projetos.index', [
+            'projetos' => Projeto::with('responsavel')->orderBy('codigo')->get(),
+            'usuarios' => $this->usuarios($request),
+        ]);
     }
 
     public function create(Request $request): View

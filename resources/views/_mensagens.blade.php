@@ -7,7 +7,7 @@
         <ul>@foreach (session('avisos') as $aviso)<li>{{ $aviso }}</li>@endforeach</ul>
     </div>
 @endif
-@if ($errors->any())
+@if ($errors->any() && ! old('_modal'))
     <div class="erro" role="alert">
         @foreach ($errors->all() as $erro)<div>{{ $erro }}</div>@endforeach
     </div>
