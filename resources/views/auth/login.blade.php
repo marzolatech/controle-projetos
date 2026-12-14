@@ -1,6 +1,9 @@
 @extends('layouts.base')
 @section('titulo', 'Entrar')
 @section('conteudo')
+    @if (session('status'))
+        <p class="aviso" role="status">{{ session('status') }}</p>
+    @endif
     @if ($errors->any())
         <p class="erro" role="alert">{{ $errors->first() }}</p>
     @endif

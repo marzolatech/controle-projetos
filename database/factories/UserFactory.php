@@ -33,6 +33,20 @@ class UserFactory extends Factory
         ];
     }
 
+    public function admin(): static
+    {
+        return $this->state(fn () => ['is_admin' => true]);
+    }
+
+    public function comDoisFatores(): static
+    {
+        return $this->state(fn () => [
+            'two_factor_secret' => encrypt('SEGREDOTESTE234567'),
+            'two_factor_recovery_codes' => encrypt(json_encode(['a-1'])),
+            'two_factor_confirmed_at' => now(),
+        ]);
+    }
+
     /**
      * Indicate that the model's email address should be unverified.
      */
