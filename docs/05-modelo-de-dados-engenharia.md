@@ -131,6 +131,8 @@ Tabelas (já implementadas): `cargos` (empresa, nome, descrição, `administrado
 
 ## 6. Ordem de construção
 
+Situação: o passo 1 está dividido. Cadastro de projetos, itens e revisões com liberação, portões e regras por segmento já foi feito (D33 a D37). Anexos com upload seguro é a próxima fatia.
+
 1. Cargos e permissões, segmentos normativos (configuração), perfis de requisitos, projetos, itens, revisões e anexos com upload seguro. A base de permissões e de regras vem primeiro porque todo o resto passa por ela.
 2. Cadastros de ferramentas, máquinas e processos, com calibração e manutenção.
 3. Estrutura em árvore, onde-usado e comparação de revisões.

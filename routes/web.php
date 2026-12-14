@@ -7,6 +7,9 @@ use App\Http\Controllers\ConviteAceiteController;
 use App\Http\Controllers\Empresa\CargoController;
 use App\Http\Controllers\Empresa\EquipeController;
 use App\Http\Controllers\Empresa\SegmentoController;
+use App\Http\Controllers\ItemController;
+use App\Http\Controllers\ProjetoController;
+use App\Http\Controllers\RevisaoController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -32,6 +35,38 @@ Route::middleware(['auth', 'conta-ativa', '2fa'])->group(function () {
         Route::post('empresas/{empresa}/convites', [ConviteController::class, 'store'])->name('convites.store');
         Route::delete('convites/{convite}', [ConviteController::class, 'destroy'])->name('convites.destroy');
         Route::patch('usuarios/{usuario}/ativo', [UsuarioController::class, 'alternarAtivo'])->name('usuarios.ativo');
+    });
+
+    // Projetos
+    Route::prefix('projetos')->name('projetos.')->group(function () {
+        Route::get('/', [ProjetoController::class, 'index'])->middleware('can:projetos.ver')->name('index');
+        Route::get('novo', [ProjetoController::class, 'create'])->middleware('can:projetos.criar')->name('create');
+        Route::post('/', [ProjetoController::class, 'store'])->middleware('can:projetos.criar')->name('store');
+        Route::get('{projeto}', [ProjetoController::class, 'show'])->middleware('can:projetos.ver')->name('show');
+        Route::get('{projeto}/editar', [ProjetoController::class, 'edit'])->middleware('can:projetos.editar')->name('edit');
+        Route::put('{projeto}', [ProjetoController::class, 'update'])->middleware('can:projetos.editar')->name('update');
+        Route::post('{projeto}/portao', [ProjetoController::class, 'portao'])->middleware('can:projetos.aprovar_fase')->name('portao');
+        Route::post('{projeto}/itens', [ProjetoController::class, 'vincularItem'])->middleware('can:projetos.editar')->name('itens.vincular');
+        Route::delete('{projeto}/itens/{item}', [ProjetoController::class, 'desvincularItem'])->middleware('can:projetos.editar')->name('itens.desvincular');
+    });
+
+    // Itens e revisoes
+    Route::prefix('itens')->name('itens.')->group(function () {
+        Route::get('/', [ItemController::class, 'index'])->middleware('can:itens.ver')->name('index');
+        Route::get('novo', [ItemController::class, 'create'])->middleware('can:itens.criar')->name('create');
+        Route::post('/', [ItemController::class, 'store'])->middleware('can:itens.criar')->name('store');
+        Route::get('{item}', [ItemController::class, 'show'])->middleware('can:itens.ver')->name('show');
+        Route::get('{item}/editar', [ItemController::class, 'edit'])->middleware('can:itens.editar')->name('edit');
+        Route::put('{item}', [ItemController::class, 'update'])->middleware('can:itens.editar')->name('update');
+
+        Route::post('{item}/revisoes', [RevisaoController::class, 'nova'])->middleware('can:itens.editar')->name('revisoes.nova');
+        Route::get('{item}/revisoes/{revisao}', [RevisaoController::class, 'show'])->middleware('can:itens.ver')->name('revisoes.show');
+        Route::put('{item}/revisoes/{revisao}', [RevisaoController::class, 'update'])->middleware('can:itens.editar')->name('revisoes.update');
+        Route::delete('{item}/revisoes/{revisao}', [RevisaoController::class, 'apagar'])->middleware('can:itens.editar')->name('revisoes.apagar');
+        Route::post('{item}/revisoes/{revisao}/enviar', [RevisaoController::class, 'enviar'])->middleware('can:itens.enviar_revisao')->name('revisoes.enviar');
+        Route::post('{item}/revisoes/{revisao}/devolver', [RevisaoController::class, 'devolver'])->middleware('can:itens.liberar')->name('revisoes.devolver');
+        Route::post('{item}/revisoes/{revisao}/liberar', [RevisaoController::class, 'liberar'])->middleware('can:itens.liberar')->name('revisoes.liberar');
+        Route::post('{item}/revisoes/{revisao}/obsoletar', [RevisaoController::class, 'obsoletar'])->middleware('can:itens.obsoletar')->name('revisoes.obsoletar');
     });
 
     // Equipe, cargos e permissoes da propria empresa (negar por padrao: cada rota exige a permissao).

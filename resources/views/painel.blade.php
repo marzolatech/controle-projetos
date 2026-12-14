@@ -13,6 +13,12 @@
     @if (auth()->user()->is_admin)
         <p><a class="botao" href="{{ route('admin.empresas.index') }}">Empresas e usuários</a></p>
     @endif
+    @can('projetos.ver')
+        <p><a class="botao" href="{{ route('projetos.index') }}">Projetos</a></p>
+    @endcan
+    @can('itens.ver')
+        <p><a class="botao" href="{{ route('itens.index') }}">Itens e revisões</a></p>
+    @endcan
     @can('usuarios.ver')
         <p><a class="botao" href="{{ route('equipe.index') }}">Equipe e cargos</a></p>
     @endcan
