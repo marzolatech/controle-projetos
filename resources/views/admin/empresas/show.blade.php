@@ -25,12 +25,13 @@
 
     <h2>Usuários ({{ $usuarios->count() }} / {{ \App\Models\Empresa::LIMITE_USUARIOS }})</h2>
     <table>
-        <thead><tr><th>Nome</th><th>E-mail</th><th>2FA</th><th>Situação</th><th></th></tr></thead>
+        <thead><tr><th>Nome</th><th>E-mail</th><th>Cargo</th><th>2FA</th><th>Situação</th><th></th></tr></thead>
         <tbody>
         @forelse ($usuarios as $usuario)
             <tr>
                 <td>{{ $usuario->name }}</td>
                 <td>{{ $usuario->email }}</td>
+                <td>{{ $usuario->cargo?->nome ?? '-' }}</td>
                 <td>{{ $usuario->temDoisFatoresConfirmado() ? 'Ativo' : 'Pendente' }}</td>
                 <td>{{ $usuario->ativo ? 'Ativo' : 'Desativado' }}</td>
                 <td>
@@ -41,7 +42,7 @@
                 </td>
             </tr>
         @empty
-            <tr><td colspan="5">Nenhum usuário ainda.</td></tr>
+            <tr><td colspan="6">Nenhum usuário ainda.</td></tr>
         @endforelse
         </tbody>
     </table>
@@ -76,6 +77,12 @@
             <input id="nome" name="nome" type="text" value="{{ old('nome') }}" required>
             <label for="email">E-mail</label>
             <input id="email" name="email" type="email" value="{{ old('email') }}" required>
+            <label for="cargo_id">Cargo</label>
+            <select id="cargo_id" name="cargo_id" required>
+                @foreach ($cargos as $cargo)
+                    <option value="{{ $cargo->id }}" @selected(old('cargo_id', $usuarios->isEmpty() ? $cargos->firstWhere('administrador', true)?->id : $cargos->firstWhere('nome', 'Leitor')?->id) == $cargo->id)>{{ $cargo->nome }}</option>
+                @endforeach
+            </select>
             <button type="submit">Gerar link de convite</button>
         </form>
     @elseif ($empresa->ativa)

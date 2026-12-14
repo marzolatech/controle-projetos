@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use App\Support\Permissoes;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +22,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Uma permissao = um Gate. Uso: can:itens.ver nas rotas, @can e authorize() no codigo.
+        foreach (Permissoes::codigos() as $codigo) {
+            Gate::define($codigo, fn (User $usuario) => $usuario->temPermissao($codigo));
+        }
     }
 }

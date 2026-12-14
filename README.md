@@ -110,6 +110,16 @@ Depois de entrar como administrador: **Painel → Empresas e usuários**.
 
 Conferir a integridade da trilha de auditoria: `php8.4 artisan app:verificar-auditoria` (no servidor, com o SSH aberto).
 
+## Equipe, cargos e segmentos normativos
+
+Na empresa, quem tem a permissão certa vê no painel **Equipe e cargos** e **Segmentos normativos**.
+
+- **Cargos prontos:** Administrador da empresa, Engenharia, Aprovador, Qualidade, Fabricação e processo, Leitor. Não se editam: duplique para ajustar. Cargos próprios podem ser criados, editados e apagados (se ninguém os usa).
+- **Ajuste por usuário:** em *Cargo e permissões* marque ou desmarque permissões avulsas sobre o cargo.
+- **Regras de segurança:** o que não foi concedido não existe; a empresa sempre mantém ao menos um administrador ativo; ninguém concede o que não tem; só administrador mexe em administrador; mudar cargo, permissão ou segmento pede a senha de novo e fica na auditoria.
+- **Empresa com um usuário:** ele é administrador, com autonomia total. Ao convidar mais gente, escolha o cargo de cada um.
+- **Segmentos normativos:** cada segmento fica *Obrigatório*, em *Aviso* ou *Desligado*, sempre com justificativa. O histórico aparece na própria tela. Não são desligáveis: isolamento entre empresas, 2FA, trilha de auditoria e imutabilidade de revisão liberada.
+
 ## Limitações conhecidas
 
 - O deploy exige a janela de SSH aberta (decisão de segurança, mas também limitação da hospedagem).

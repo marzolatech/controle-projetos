@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Support\Permissoes;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -22,6 +23,50 @@ class User extends Authenticatable
     public function empresa(): BelongsTo
     {
         return $this->belongsTo(Empresa::class);
+    }
+
+    public function cargo(): BelongsTo
+    {
+        return $this->belongsTo(Cargo::class);
+    }
+
+    public function ehAdministradorDaEmpresa(): bool
+    {
+        return $this->empresa_id !== null && $this->cargo?->administrador === true;
+    }
+
+    /**
+     * Permissao efetiva: negar por padrao. Administrador do sistema (sem empresa) nao tem
+     * permissoes de dados de projeto. Ajuste por usuario vale sobre o cargo.
+     */
+    public function temPermissao(string $codigo): bool
+    {
+        if (! $this->ativo || $this->empresa_id === null || ! Permissoes::existe($codigo) || ! $this->cargo) {
+            return false;
+        }
+
+        if ($this->cargo->administrador) {
+            return true;
+        }
+
+        $ajustes = $this->permissoes_ajustes ?? [];
+        if (array_key_exists($codigo, $ajustes)) {
+            return (bool) $ajustes[$codigo];
+        }
+
+        return in_array($codigo, $this->cargo->permissoes ?? [], true);
+    }
+
+    /** Anti-escalonamento: so quem tem uma permissao (ou e administrador da empresa) pode concede-la. */
+    public function podeConceder(array $codigos): bool
+    {
+        return $this->ehAdministradorDaEmpresa() || array_diff($codigos, $this->permissoesEfetivas()) === [];
+    }
+
+    /** @return list<string> */
+    public function permissoesEfetivas(): array
+    {
+        return array_values(array_filter(Permissoes::codigos(), fn ($c) => $this->temPermissao($c)));
     }
 
     /** Conta ativa e, se for de empresa, empresa ativa tambem. */
@@ -53,6 +98,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_admin' => 'boolean',
             'ativo' => 'boolean',
+            'permissoes_ajustes' => 'array',
         ];
     }
 }

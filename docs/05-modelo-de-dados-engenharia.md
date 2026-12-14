@@ -116,7 +116,7 @@ Salvaguardas:
 Cada perfil define: campos extras do cadastro, lista de verificação para liberar, tipos de arquivo esperados (por exemplo Gerber no eletrônico, desenho com tolerâncias no mecânico) e características de inspeção sugeridas. Os perfis vêm prontos e são editáveis por empresa.
 Regra de composição: as exigências de um item são a soma do **perfil escolhido** com os **segmentos normativos ativos** da empresa, aplicando em cada controle o modo (obrigatório, aviso ou desligado).
 
-Tabelas: `empresa_segmentos` (empresa, segmento, modo, alterado por, justificativa), `segmento_historico`, `perfis_requisitos` (empresa, nome, campos, lista de verificação), `item_perfis` (item, perfil), `revisao_controles_vigentes` (revisão, controles e modos na liberação), `cargos`, `cargo_permissoes`, `usuario_cargo`, `usuario_permissoes_ajustes`.
+Tabelas (já implementadas): `cargos` (empresa, nome, descrição, `administrador`, `sistema`, permissões em JSON), `users.cargo_id` e `users.permissoes_ajustes` (JSON com concedida/negada por permissão), `convites.cargo_id`, `empresa_segmentos` (empresa, segmento, modo, alterado por, justificativa). O histórico de mudanças de segmento é lido da trilha de auditoria (`segmento_alterado`). Ainda por implementar: `perfis_requisitos`, `item_perfis` e `revisao_controles_vigentes`.
 
 ## 4. Numeração
 

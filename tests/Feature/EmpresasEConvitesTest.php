@@ -70,7 +70,7 @@ class EmpresasEConvitesTest extends TestCase
 
         $resposta = $this->actingAs($this->admin())
             ->followingRedirects()
-            ->post("/admin/empresas/{$empresa->id}/convites", ['nome' => 'Maria', 'email' => 'Maria@Alfa.com']);
+            ->post("/admin/empresas/{$empresa->id}/convites", ['nome' => 'Maria', 'email' => 'Maria@Alfa.com', 'cargo_id' => $empresa->cargo('Leitor')->id]);
 
         $resposta->assertOk()->assertSee('/convite/');
 
@@ -87,7 +87,7 @@ class EmpresasEConvitesTest extends TestCase
     {
         $empresa = $this->empresa();
         $this->actingAs($this->admin())
-            ->post("/admin/empresas/{$empresa->id}/convites", ['nome' => 'Maria', 'email' => 'maria@alfa.com']);
+            ->post("/admin/empresas/{$empresa->id}/convites", ['nome' => 'Maria', 'email' => 'maria@alfa.com', 'cargo_id' => $empresa->cargo('Leitor')->id]);
         $token = $this->tokenDoLink(session('link_convite'));
         auth()->logout();
 
@@ -142,9 +142,9 @@ class EmpresasEConvitesTest extends TestCase
         $this->assertSame(1, $empresa->vagasDisponiveis());
 
         $admin = $this->admin();
-        $this->actingAs($admin)->post("/admin/empresas/{$empresa->id}/convites", ['nome' => 'P2', 'email' => 'p2@alfa.com'])
+        $this->actingAs($admin)->post("/admin/empresas/{$empresa->id}/convites", ['nome' => 'P2', 'email' => 'p2@alfa.com', 'cargo_id' => $empresa->cargo('Leitor')->id])
             ->assertSessionHasNoErrors();
-        $this->actingAs($admin)->post("/admin/empresas/{$empresa->id}/convites", ['nome' => 'P3', 'email' => 'p3@alfa.com'])
+        $this->actingAs($admin)->post("/admin/empresas/{$empresa->id}/convites", ['nome' => 'P3', 'email' => 'p3@alfa.com', 'cargo_id' => $empresa->cargo('Leitor')->id])
             ->assertSessionHasErrors('email');
 
         $this->assertSame(0, $empresa->fresh()->vagasDisponiveis());
@@ -157,11 +157,11 @@ class EmpresasEConvitesTest extends TestCase
         User::factory()->create(['email' => 'ja@alfa.com']);
         $admin = $this->admin();
 
-        $this->actingAs($admin)->post("/admin/empresas/{$empresa->id}/convites", ['nome' => 'J', 'email' => 'ja@alfa.com'])
+        $this->actingAs($admin)->post("/admin/empresas/{$empresa->id}/convites", ['nome' => 'J', 'email' => 'ja@alfa.com', 'cargo_id' => $empresa->cargo('Leitor')->id])
             ->assertSessionHasErrors('email');
 
         $empresa->forceFill(['ativa' => false])->save();
-        $this->actingAs($admin)->post("/admin/empresas/{$empresa->id}/convites", ['nome' => 'K', 'email' => 'k@alfa.com'])
+        $this->actingAs($admin)->post("/admin/empresas/{$empresa->id}/convites", ['nome' => 'K', 'email' => 'k@alfa.com', 'cargo_id' => $empresa->cargo('Leitor')->id])
             ->assertSessionHasErrors('email');
     }
 

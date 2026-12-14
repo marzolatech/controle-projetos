@@ -19,3 +19,9 @@ button.secundario { margin: 0; padding: .3rem .7rem; background: #fff; color: #1
 .linha { display: inline; margin-left: .75rem; }
 .linha button { margin-top: 0; }
 a { color: #1f4f8f; }
+fieldset { border: 1px solid #e1e6ec; border-radius: .4rem; margin: .75rem 0; padding: .4rem .8rem .6rem; }
+legend { font-weight: 600; padding: 0 .3rem; }
+.opcao { display: inline-block; margin: .2rem 1rem .2rem 0; font-weight: normal; }
+.opcao input { width: auto; margin-right: .3rem; }
+select { width: 100%; box-sizing: border-box; padding: .6rem; border: 1px solid #b8c1cc; border-radius: .4rem; font-size: 1rem; background: #fff; }
+small { color: #5a6572; font-weight: normal; }
