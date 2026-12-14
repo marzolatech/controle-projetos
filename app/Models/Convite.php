@@ -18,6 +18,11 @@ class Convite extends Model
         return ['expira_em' => 'datetime', 'usado_em' => 'datetime'];
     }
 
+    public function cargo(): BelongsTo
+    {
+        return $this->belongsTo(Cargo::class);
+    }
+
     public function empresa(): BelongsTo
     {
         return $this->belongsTo(Empresa::class);
@@ -33,7 +38,7 @@ class Convite extends Model
      *
      * @return array{0: Convite, 1: string}
      */
-    public static function emitir(Empresa $empresa, string $nome, string $email, ?int $criadoPor): array
+    public static function emitir(Empresa $empresa, string $nome, string $email, ?int $criadoPor, ?int $cargoId = null): array
     {
         $token = Str::random(48);
 
@@ -42,6 +47,7 @@ class Convite extends Model
         $convite->token_hash = self::hashDoToken($token);
         $convite->expira_em = now()->addHours(self::VALIDADE_HORAS);
         $convite->criado_por = $criadoPor;
+        $convite->cargo_id = $cargoId;
         $convite->save();
 
         return [$convite, $token];

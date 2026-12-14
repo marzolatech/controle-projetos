@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Auditoria;
+use App\Models\Cargo;
 use App\Models\Convite;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -39,6 +40,9 @@ class ConviteAceiteController extends Controller
 
             $usuario = new User(['name' => $convite->nome, 'email' => $convite->email, 'password' => $dados['password']]);
             $usuario->empresa_id = $convite->empresa_id;
+            // Convite antigo sem cargo cai no menor privilegio.
+            $usuario->cargo_id = $convite->cargo_id
+                ?? Cargo::daEmpresa($convite->empresa_id)->where('nome', 'Leitor')->value('id');
             $usuario->email_verified_at = now();
             $usuario->save();
 

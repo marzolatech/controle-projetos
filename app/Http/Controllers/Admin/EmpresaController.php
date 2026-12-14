@@ -40,7 +40,8 @@ class EmpresaController extends Controller
     {
         return view('admin.empresas.show', [
             'empresa' => $empresa,
-            'usuarios' => $empresa->usuarios()->orderBy('name')->get(),
+            'usuarios' => $empresa->usuarios()->with('cargo')->orderBy('name')->get(),
+            'cargos' => $empresa->cargos()->orderByDesc('administrador')->orderBy('nome')->get(),
             'convites' => $empresa->convites()->pendentes()->orderBy('expira_em')->get(),
             'vagas' => $empresa->vagasDisponiveis(),
             'linkConvite' => session('link_convite'),

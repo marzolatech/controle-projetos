@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Auditoria;
 use App\Models\Convite;
 use App\Models\Empresa;
-use App\Models\User;
+use App\Services\ConviteService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -17,27 +17,10 @@ class ConviteController extends Controller
         $dados = $request->validate([
             'nome' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
+            'cargo_id' => ['required', 'integer'],
         ]);
-        $email = strtolower($dados['email']);
 
-        if (! $empresa->ativa) {
-            return back()->withErrors(['email' => 'A empresa está desativada.'])->withInput();
-        }
-
-        if (User::where('email', $email)->exists()) {
-            return back()->withErrors(['email' => 'Já existe um usuário com este e-mail.'])->withInput();
-        }
-
-        if ($empresa->convites()->pendentes()->where('email', $email)->exists()) {
-            return back()->withErrors(['email' => 'Já existe um convite pendente para este e-mail.'])->withInput();
-        }
-
-        if ($empresa->vagasDisponiveis() < 1) {
-            return back()->withErrors(['email' => 'Limite de '.Empresa::LIMITE_USUARIOS.' usuários (contando convites pendentes) atingido.'])->withInput();
-        }
-
-        [$convite, $token] = Convite::emitir($empresa, $dados['nome'], $email, $request->user()->id);
-        Auditoria::registrar('convite_criado', $convite, ['email' => $email, 'expira_em' => $convite->expira_em->toDateTimeString()]);
+        [, $token] = ConviteService::criar($empresa, $dados['nome'], $dados['email'], (int) $dados['cargo_id'], $request->user());
 
         // O link aparece uma unica vez, na proxima tela; so o hash fica no banco.
         return redirect()->route('admin.empresas.show', $empresa)

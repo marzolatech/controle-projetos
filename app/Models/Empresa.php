@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\CargosPadrao;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -14,6 +15,29 @@ class Empresa extends Model
     protected function casts(): array
     {
         return ['ativa' => 'boolean'];
+    }
+
+    protected static function booted(): void
+    {
+        static::created(fn (Empresa $empresa) => CargosPadrao::criarPara($empresa));
+    }
+
+    public function cargos(): HasMany
+    {
+        return $this->hasMany(Cargo::class);
+    }
+
+    public function cargo(string $nome): Cargo
+    {
+        return $this->cargos()->where('nome', $nome)->firstOrFail();
+    }
+
+    /** Modo do segmento normativo: o configurado pela empresa ou o padrao do catalogo. */
+    public function modoDoSegmento(string $segmento): string
+    {
+        $registro = EmpresaSegmento::where('empresa_id', $this->id)->where('segmento', $segmento)->first();
+
+        return $registro?->modo ?? config("segmentos.segmentos.{$segmento}.padrao", 'desligado');
     }
 
     public function usuarios(): HasMany

@@ -42,6 +42,7 @@ Formato: data, decisão, motivo, status. Atualizar ao fim de cada conversa.
 | D29 | Segmentos normativos por empresa em três modos (obrigatório, aviso, desligado), com justificativa e auditoria; cada revisão liberada guarda os controles vigentes. Núcleo não desligável: isolamento, 2FA, auditoria, imutabilidade | Empresas em implantação ou fora da norma; evidência para auditoria | Decidido |
 | D30 | Exigências por item via perfis de requisitos (Mecânico, Eletrônico, Firmware, Regulado…), não por tipo fixo de peça | Atender eletrônica e mecânica no mesmo sistema | Decidido |
 | D31 | Cada revisão tem um roteiro padrão e pode ter roteiros alternativos (outras máquinas e condição de uso) | Pedido do usuário | Decidido |
+| D32 | Implementado: permissões `area.acao` no código (`config/permissoes.php`), um Gate por permissão (`can:itens.ver`), cargos prontos por empresa (Administrador da empresa, Engenharia, Aprovador, Qualidade, Fabricação e processo, Leitor), ajustes por usuário, anti-escalonamento (só concede o que tem), último administrador protegido, mudança de cargo e de segmento exige confirmar a senha e vai para a auditoria. Cargos prontos não se editam: duplica-se. Empresa nova ganha os cargos automaticamente; na migração, o usuário mais antigo de cada empresa vira administrador e os demais, Leitor | Menor privilégio (ISO 27001 A.5.15, A.8.2) | Decidido |
 
 ## Pendências para verificar
 - Saídas do SSH (`php -v`, `php -m`, caminho do binário, `htpasswd`) para conferir extensões e preparar o agendador.
