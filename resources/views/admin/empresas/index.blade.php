@@ -5,10 +5,10 @@
 @endsection
 @section('conteudo')
     @include('_mensagens')
-    <div class="cartoes">
-        <div class="cartao-resumo"><span class="rotulo">Empresas</span><span class="valor">{{ $empresas->count() }}</span><span class="detalhe">{{ $empresas->where('ativa', true)->count() }} ativas</span></div>
-        <div class="cartao-resumo"><span class="rotulo">Usuários ativos</span><span class="valor">{{ $usuariosAtivos }}</span><span class="detalhe">limite de {{ \App\Models\Empresa::LIMITE_USUARIOS }} por empresa</span></div>
-        <div class="cartao-resumo"><span class="rotulo">Convites pendentes</span><span class="valor">{{ $convitesPendentes }}</span><span class="detalhe">válidos por {{ \App\Models\Convite::VALIDADE_HORAS }} horas</span></div>
+    <div class="grade-kpi">
+        <div class="kpi"><h3>Empresas</h3><span class="valor">{{ $empresas->count() }}</span><span class="detalhe">{{ $empresas->where('ativa', true)->count() }} ativas</span></div>
+        <div class="kpi"><h3>Usuários ativos</h3><span class="valor">{{ $usuariosAtivos }}</span><span class="detalhe">limite de {{ \App\Models\Empresa::LIMITE_USUARIOS }} por empresa</span></div>
+        <div class="kpi"><h3>Convites pendentes</h3><span class="valor">{{ $convitesPendentes }}</span><span class="detalhe">válidos por {{ \App\Models\Convite::VALIDADE_HORAS }} horas</span></div>
     </div>
 
     <section class="painel-card">

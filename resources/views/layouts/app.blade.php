@@ -9,74 +9,113 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <script src="{{ asset('js/menu.js') }}" defer></script>
     <script src="{{ asset('js/modais.js') }}" defer></script>
+    <script src="{{ asset('js/relogio.js') }}" defer></script>
 </head>
 @php($usuario = auth()->user())
 <body class="com-painel">
-<div class="estrutura">
-    <nav class="menu" id="menu-lateral" aria-label="Menu principal">
-        <div class="menu-marca">
-            <a href="{{ route('painel') }}" title="Ir para o painel">
-                @if ($usuario->empresa?->logo_path)
-                    <img src="{{ route('empresa.logo') }}?v={{ md5($usuario->empresa->logo_path) }}" alt="Logo de {{ $usuario->empresa->nome }}">
-                @else
-                    <span>{{ $usuario->empresa?->nome ?? 'Marzola Tech' }}</span>
-                @endif
-            </a>
-        </div>
-        <ul>
-            <li><a href="{{ route('painel') }}" @class(['ativo' => request()->routeIs('painel')]) title="Painel">@include('layouts._icone', ['nome' => 'painel'])<span>Painel</span></a></li>
-            @if ($usuario->is_admin)
-                <li><a href="{{ route('admin.empresas.index') }}" @class(['ativo' => request()->routeIs('admin.*')]) title="Empresas e usuários">@include('layouts._icone', ['nome' => 'empresa'])<span>Empresas e usuários</span></a></li>
-            @endif
-            @can('projetos.ver')
-                <li><a href="{{ route('projetos.index') }}" @class(['ativo' => request()->routeIs('projetos.*')]) title="Projetos">@include('layouts._icone', ['nome' => 'projetos'])<span>Projetos</span></a></li>
-            @endcan
-            @can('itens.ver')
-                <li><a href="{{ route('itens.index') }}" @class(['ativo' => request()->routeIs('itens.*')]) title="Itens e revisões">@include('layouts._icone', ['nome' => 'itens'])<span>Itens e revisões</span></a></li>
-            @endcan
-            @can('usuarios.ver')
-                <li><a href="{{ route('equipe.index') }}" @class(['ativo' => request()->routeIs('equipe.*')]) title="Equipe">@include('layouts._icone', ['nome' => 'equipe'])<span>Equipe</span></a></li>
-            @endcan
-        </ul>
+<header class="barra-topo">
+    <button type="button" class="botao-topo so-compacto" id="alternar-menu" aria-controls="gaveta" aria-expanded="false" aria-label="Abrir o menu">
+        @include('layouts._icone', ['nome' => 'menu'])
+    </button>
 
+    <a class="marca" href="{{ route('painel') }}" title="Ir para a Visão Geral">
+        @if ($usuario->empresa?->logo_path)
+            <img src="{{ route('empresa.logo') }}?v={{ md5($usuario->empresa->logo_path) }}" alt="Logo de {{ $usuario->empresa->nome }}">
+        @else
+            <span class="marca-nome">{{ $usuario->empresa?->nome ?? 'Marzola Tech' }}</span>
+        @endif
+        <span class="marca-sistema">Sistema de Engenharia</span>
+    </a>
+
+    @can('itens.ver')
+        <form class="busca-topo" method="GET" action="{{ route('itens.index') }}" role="search">
+            @include('layouts._icone', ['nome' => 'busca'])
+            <input type="search" name="q" placeholder="Buscar item por código ou descrição…" aria-label="Buscar item" maxlength="80">
+        </form>
+    @else
+        <span class="busca-topo-vazia"></span>
+    @endcan
+
+    <div class="acoes-barra">
+        <a class="botao-topo sino" href="{{ route('painel') }}" title="{{ $pendentesLiberacao ? $pendentesLiberacao.' aguardando liberação' : 'Sem pendências' }}" aria-label="Pendências">
+            @include('layouts._icone', ['nome' => 'sino'])
+            @if ($pendentesLiberacao)<span class="selo">{{ $pendentesLiberacao }}</span>@endif
+        </a>
         <details class="conta">
-            <summary title="Conta e configurações">
+            <summary class="botao-topo" title="{{ $usuario->name }}" aria-label="Conta de {{ $usuario->name }}">
                 @include('layouts._avatar', ['usuario' => $usuario])
-                <span class="nome-conta">{{ $usuario->name }}</span>
-                @include('layouts._icone', ['nome' => 'engrenagem'])
             </summary>
-            <ul>
-                <li><a href="{{ route('perfil.edit') }}">Meu perfil</a></li>
-                <li><a href="{{ route('seguranca.2fa') }}">Segurança (2FA)</a></li>
-                @can('usuarios.ver')<li><a href="{{ route('equipe.cargos.index') }}">Cargos e permissões</a></li>@endcan
-                @can('configuracoes.ver')
-                    <li><a href="{{ route('configuracoes.segmentos.index') }}">Segmentos normativos</a></li>
-                    <li><a href="{{ route('configuracoes.empresa.edit') }}">Dados da empresa</a></li>
-                @endcan
-            </ul>
+            <div class="conta-menu">
+                <p class="conta-nome">{{ $usuario->name }}<small>{{ $usuario->cargo?->nome ?? ($usuario->is_admin ? 'Administrador do sistema' : '') }}</small></p>
+                <a href="{{ route('perfil.edit') }}">Meu perfil</a>
+                <a href="{{ route('seguranca.2fa') }}">Segurança (2FA)</a>
+            </div>
         </details>
+        <form method="POST" action="{{ route('logout') }}" class="sair">
+            @csrf
+            <button type="submit" class="botao-topo" aria-label="Sair" title="Sair">
+                @include('layouts._icone', ['nome' => 'sair'])<span class="rotulo-sair">Sair</span>
+            </button>
+        </form>
+    </div>
+</header>
+
+<nav class="barra-abas" aria-label="Seções do sistema">
+    <ul class="abas">
+        @foreach ($navegacao['secoes'] as $secao)
+            <li><a href="{{ $secao['url'] }}" @class(['ativo' => $secao['ativo']]) @if ($secao['ativo']) aria-current="page" @endif>{{ $secao['rotulo'] }}</a></li>
+        @endforeach
+    </ul>
+    <div class="estado">
+        <span class="situacao"><i class="ponto"></i>Ambiente: {{ config('seguranca.ambiente') }}</span>
+        <time id="relogio" class="relogio" datetime="{{ now()->timezone('America/Sao_Paulo')->toIso8601String() }}">{{ now()->timezone('America/Sao_Paulo')->format('d/m/Y, H:i') }}</time>
+    </div>
+</nav>
+
+<div class="corpo">
+    <nav class="trilho" id="menu-lateral" aria-label="Páginas da seção">
+        <ul>
+            @foreach (($navegacao['atual']['filhos'] ?? []) as $filho)
+                <li><a href="{{ $filho['url'] }}" @class(['ativo' => $filho['ativo']]) title="{{ $filho['rotulo'] }}">@include('layouts._icone', ['nome' => $filho['icone']])<span>{{ $filho['rotulo'] }}</span></a></li>
+            @endforeach
+        </ul>
+        <button type="button" class="trilho-alternar" id="alternar-trilho" aria-label="Mostrar ou esconder os nomes do menu" aria-expanded="false">
+            @include('layouts._icone', ['nome' => 'chevron'])
+        </button>
     </nav>
 
-    <div class="principal">
-        <header class="topo">
-            <button type="button" class="botao-icone" id="alternar-menu" aria-controls="menu-lateral" aria-expanded="true" aria-label="Recolher ou expandir o menu">
-                @include('layouts._icone', ['nome' => 'menu'])
-            </button>
+    <main class="conteudo">
+        <div class="titulo-pagina">
             <h1>@yield('titulo')</h1>
-            @yield('acoes-topo')
-            <form method="POST" action="{{ route('logout') }}" class="sair">
-                @csrf
-                <button type="submit" class="botao-icone" aria-label="Sair" title="Sair">
-                    @include('layouts._icone', ['nome' => 'sair'])<span class="rotulo-sair">Sair</span>
-                </button>
-            </form>
-        </header>
-
-        <main class="conteudo">
-            @yield('conteudo')
-        </main>
-    </div>
+            <div class="acoes-pagina">@yield('acoes-topo')</div>
+        </div>
+        @yield('conteudo')
+    </main>
 </div>
+
+{{-- Gaveta do menu hamburguer (telas estreitas ou na horizontal em celular) --}}
+<div class="gaveta-fundo" id="gaveta-fundo" hidden></div>
+<nav class="gaveta" id="gaveta" aria-label="Menu" hidden>
+    <div class="gaveta-cabecalho">
+        <strong>{{ $usuario->empresa?->nome ?? 'Marzola Tech' }}</strong>
+        <button type="button" class="botao-topo" data-fechar-gaveta aria-label="Fechar o menu">@include('layouts._icone', ['nome' => 'fechar'])</button>
+    </div>
+    <ul>
+        @foreach ($navegacao['secoes'] as $secao)
+            <li>
+                <a href="{{ $secao['url'] }}" @class(['gaveta-secao', 'ativo' => $secao['ativo']])>@include('layouts._icone', ['nome' => $secao['icone']])<span>{{ $secao['rotulo'] }}</span></a>
+                @if (count($secao['filhos']) > 1)
+                    <ul>
+                        @foreach ($secao['filhos'] as $filho)
+                            <li><a href="{{ $filho['url'] }}" @class(['ativo' => $filho['ativo']])>{{ $filho['rotulo'] }}</a></li>
+                        @endforeach
+                    </ul>
+                @endif
+            </li>
+        @endforeach
+    </ul>
+</nav>
+
 @stack('modais')
 @stack('scripts')
 </body>

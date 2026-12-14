@@ -1,6 +1,13 @@
 <svg class="icone" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
 @switch($nome)
     @case('fechar') <path d="M6 6l12 12M18 6 6 18"/> @break
+    @case('busca') <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/> @break
+    @case('sino') <path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/> @break
+    @case('usuario') <circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/> @break
+    @case('escudo') <path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6zM9 12l2 2 4-4"/> @break
+    @case('norma') <path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/> @break
+    @case('grafico') <path d="M4 4v16h16M8 15l3-4 3 2 4-6"/> @break
+    @case('chevron') <path d="m9 6 6 6-6 6"/> @break
     @case('menu') <path d="M4 6h16M4 12h16M4 18h16"/> @break
     @case('sair') <path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9"/> @break
     @case('painel') <path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/> @break
