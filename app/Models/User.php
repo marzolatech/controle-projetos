@@ -20,6 +20,16 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
+    protected static function booted(): void
+    {
+        // Trocou a senha, mudou o 2FA ou desativou a conta: nenhum dispositivo continua confiavel.
+        static::updated(function (User $usuario) {
+            if ($usuario->wasChanged(['password', 'two_factor_secret']) || ($usuario->wasChanged('ativo') && ! $usuario->ativo)) {
+                DispositivoConfiavel::revogarTodos($usuario);
+            }
+        });
+    }
+
     /** Iniciais para o avatar quando nao ha foto. */
     public function iniciais(): string
     {

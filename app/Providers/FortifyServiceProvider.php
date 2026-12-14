@@ -3,16 +3,21 @@
 namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
+use App\Actions\Fortify\DesafioDoisFatoresComConfianca;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
+use App\Models\Auditoria;
+use App\Models\DispositivoConfiavel;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
-use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
+use Laravel\Fortify\Events\RecoveryCodeReplaced;
+use Laravel\Fortify\Events\ValidTwoFactorAuthenticationCodeProvided;
 use Laravel\Fortify\Fortify;
 use Laravel\Fortify\LoginRateLimiter;
 
@@ -35,7 +40,26 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::updateUserProfileInformationUsing(UpdateUserProfileInformation::class);
         Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
-        Fortify::redirectUserForTwoFactorAuthenticationUsing(RedirectIfTwoFactorAuthenticatable::class);
+        Fortify::redirectUserForTwoFactorAuthenticationUsing(DesafioDoisFatoresComConfianca::class);
+
+        // Confiar no dispositivo: so com codigo do aplicativo (nunca com codigo de recuperacao)
+        // e so se a pessoa marcou a opcao.
+        Event::listen(ValidTwoFactorAuthenticationCodeProvided::class, function ($evento) {
+            $requisicao = request();
+            $usuario = $evento->user;
+
+            if ($requisicao->boolean('confiar_dispositivo') && $requisicao->filled('code') && ! $requisicao->filled('recovery_code') && DispositivoConfiavel::permitidoPara($usuario)) {
+                $dispositivo = DispositivoConfiavel::confiar($usuario, $requisicao);
+                Auditoria::registrar('dispositivo_confiavel_criado', $usuario, ['dispositivo' => $dispositivo->nome], $usuario->empresa_id, $usuario->id);
+            }
+        });
+
+        // Codigo de recuperacao usado costuma significar celular perdido: derruba a confianca.
+        Event::listen(RecoveryCodeReplaced::class, function ($evento) {
+            if (DispositivoConfiavel::revogarTodos($evento->user) > 0) {
+                Auditoria::registrar('dispositivos_confiaveis_revogados', $evento->user, ['motivo' => 'codigo_de_recuperacao'], $evento->user->empresa_id, $evento->user->id);
+            }
+        });
 
         // Conta ou empresa inativa nao entra, mesmo com a senha certa.
         Fortify::authenticateUsing(function (Request $request) {
