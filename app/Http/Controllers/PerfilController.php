@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Auditoria;
+use App\Models\DispositivoConfiavel;
 use App\Services\Imagens;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,7 +15,10 @@ class PerfilController extends Controller
 {
     public function edit(Request $request): View
     {
-        return view('perfil.edit', ['usuario' => $request->user()]);
+        return view('perfil.edit', [
+            'usuario' => $request->user(),
+            'dispositivos' => DispositivoConfiavel::where('user_id', $request->user()->id)->where('expira_em', '>', now())->orderByDesc('id')->get(),
+        ]);
     }
 
     public function update(Request $request): RedirectResponse
@@ -68,5 +72,25 @@ class PerfilController extends Controller
     public function foto(Request $request)
     {
         return Imagens::resposta($request->user()->foto_path);
+    }
+
+    public function revogarDispositivo(Request $request, int $dispositivo): RedirectResponse
+    {
+        // Escopo pelo usuario: ninguem revoga dispositivo de outra pessoa.
+        $registro = DispositivoConfiavel::where('user_id', $request->user()->id)->findOrFail($dispositivo);
+        Auditoria::registrar('dispositivo_confiavel_revogado', $request->user(), ['dispositivo' => $registro->nome]);
+        $registro->delete();
+
+        return back()->with('status', 'Dispositivo removido. O código de 2FA volta a ser pedido nele.');
+    }
+
+    public function revogarTodosDispositivos(Request $request): RedirectResponse
+    {
+        $total = DispositivoConfiavel::revogarTodos($request->user());
+        if ($total > 0) {
+            Auditoria::registrar('dispositivos_confiaveis_revogados', $request->user(), ['motivo' => 'pelo_usuario', 'total' => $total]);
+        }
+
+        return back()->with('status', 'Todos os dispositivos foram removidos.');
     }
 }

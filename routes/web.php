@@ -31,6 +31,8 @@ Route::middleware(['auth', 'conta-ativa', '2fa'])->group(function () {
 
     Route::get('/perfil', [PerfilController::class, 'edit'])->name('perfil.edit');
     Route::post('/perfil', [PerfilController::class, 'update'])->name('perfil.update');
+    Route::post('/perfil/dispositivos/revogar-todos', [PerfilController::class, 'revogarTodosDispositivos'])->name('perfil.dispositivos.revogar-todos');
+    Route::post('/perfil/dispositivos/{dispositivo}/revogar', [PerfilController::class, 'revogarDispositivo'])->name('perfil.dispositivos.revogar');
     Route::get('/perfil/foto', [PerfilController::class, 'foto'])->name('perfil.foto');
     Route::get('/empresa/logo', [DadosEmpresaController::class, 'logo'])->name('empresa.logo');
 
