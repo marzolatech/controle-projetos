@@ -40,4 +40,12 @@ class SegurancaBaseTest extends TestCase
             class_uses_recursive(User::class)
         );
     }
+
+    public function test_index_desliga_o_jit_do_pcre_na_hospedagem_compartilhada(): void
+    {
+        $index = file_get_contents(base_path('public/index.php'));
+
+        $this->assertStringContainsString("ini_set('pcre.jit', '0');", $index);
+        $this->assertLessThan(strpos($index, 'LARAVEL_START'), strpos($index, "ini_set('pcre.jit'"));
+    }
 }
