@@ -5,9 +5,12 @@ use App\Http\Controllers\Admin\EmpresaController;
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\ConviteAceiteController;
 use App\Http\Controllers\Empresa\CargoController;
+use App\Http\Controllers\Empresa\DadosEmpresaController;
 use App\Http\Controllers\Empresa\EquipeController;
 use App\Http\Controllers\Empresa\SegmentoController;
 use App\Http\Controllers\ItemController;
+use App\Http\Controllers\PainelController;
+use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\ProjetoController;
 use App\Http\Controllers\RevisaoController;
 use Illuminate\Support\Facades\Route;
@@ -24,7 +27,12 @@ Route::middleware(['auth', 'conta-ativa'])->get('/seguranca/2fa', fn () => view(
     ->name('seguranca.2fa');
 
 Route::middleware(['auth', 'conta-ativa', '2fa'])->group(function () {
-    Route::get('/painel', fn () => view('painel'))->name('painel');
+    Route::get('/painel', PainelController::class)->name('painel');
+
+    Route::get('/perfil', [PerfilController::class, 'edit'])->name('perfil.edit');
+    Route::post('/perfil', [PerfilController::class, 'update'])->name('perfil.update');
+    Route::get('/perfil/foto', [PerfilController::class, 'foto'])->name('perfil.foto');
+    Route::get('/empresa/logo', [DadosEmpresaController::class, 'logo'])->name('empresa.logo');
 
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('empresas', [EmpresaController::class, 'index'])->name('empresas.index');
@@ -91,6 +99,8 @@ Route::middleware(['auth', 'conta-ativa', '2fa'])->group(function () {
     });
 
     Route::prefix('configuracoes')->name('configuracoes.')->group(function () {
+        Route::get('empresa', [DadosEmpresaController::class, 'edit'])->middleware('can:configuracoes.ver')->name('empresa.edit');
+        Route::post('empresa', [DadosEmpresaController::class, 'update'])->middleware(['can:configuracoes.alterar', 'password.confirm'])->name('empresa.update');
         Route::get('segmentos', [SegmentoController::class, 'index'])->middleware('can:configuracoes.ver')->name('segmentos.index');
         Route::put('segmentos/{segmento}', [SegmentoController::class, 'update'])->middleware(['can:configuracoes.alterar', 'password.confirm'])->name('segmentos.update');
     });

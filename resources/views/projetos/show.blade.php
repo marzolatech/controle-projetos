@@ -1,4 +1,4 @@
-@extends('layouts.base')
+@extends('layouts.app')
 @section('titulo', $projeto->codigo.' · '.$projeto->nome)
 @section('classe', 'largo')
 @section('conteudo')

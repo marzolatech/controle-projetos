@@ -1,4 +1,4 @@
-@extends('layouts.base')
+@extends('layouts.app')
 @section('titulo', 'Nova empresa')
 @section('conteudo')
     @if ($errors->any())

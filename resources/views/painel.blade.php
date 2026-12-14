@@ -1,32 +1,55 @@
-@extends('layouts.base')
+@extends('layouts.app')
 @section('titulo', 'Painel')
 @section('conteudo')
+    @include('_mensagens')
     <p>Olá, {{ auth()->user()->name }}.
-        @if (auth()->user()->empresa)
-            Empresa: <strong>{{ auth()->user()->empresa->nome }}</strong>.
-        @endif
-        @if (auth()->user()->cargo)
-            Cargo: <strong>{{ auth()->user()->cargo->nome }}</strong>.
-        @endif
+        @if (auth()->user()->cargo) Cargo no sistema: <strong>{{ auth()->user()->cargo->nome }}</strong>.@endif
     </p>
-    <p>O acesso está protegido por 2FA.</p>
-    @if (auth()->user()->is_admin)
-        <p><a class="botao" href="{{ route('admin.empresas.index') }}">Empresas e usuários</a></p>
+
+    @if ($cartoes)
+        <div class="cartoes">
+            @foreach ($cartoes as $cartao)
+                <a class="cartao-resumo" href="{{ $cartao['link'] }}">
+                    <span class="valor">{{ $cartao['valor'] }}</span>
+                    <span class="rotulo">{{ $cartao['rotulo'] }}</span>
+                </a>
+            @endforeach
+        </div>
+    @else
+        <p>Seu cargo ainda não tem acesso a nenhuma área. Peça ao administrador da empresa.</p>
     @endif
-    @can('projetos.ver')
-        <p><a class="botao" href="{{ route('projetos.index') }}">Projetos</a></p>
-    @endcan
-    @can('itens.ver')
-        <p><a class="botao" href="{{ route('itens.index') }}">Itens e revisões</a></p>
-    @endcan
-    @can('usuarios.ver')
-        <p><a class="botao" href="{{ route('equipe.index') }}">Equipe e cargos</a></p>
-    @endcan
-    @can('configuracoes.ver')
-        <p><a class="botao" href="{{ route('configuracoes.segmentos.index') }}">Segmentos normativos</a></p>
-    @endcan
-    <form method="POST" action="{{ route('logout') }}">
-        @csrf
-        <button type="submit">Sair</button>
-    </form>
+
+    <div class="colunas">
+        @if ($pendentes->isNotEmpty())
+            <section>
+                <h2>Aguardando liberação</h2>
+                <table>
+                    <tbody>
+                    @foreach ($pendentes as $revisao)
+                        <tr>
+                            <td><a href="{{ route('itens.revisoes.show', [$revisao->item, $revisao->revisao]) }}">{{ $revisao->item->codigo }} rev. {{ $revisao->revisao }}</a></td>
+                            <td>{{ $revisao->item->descricao }}</td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+            </section>
+        @endif
+        @if ($recentes->isNotEmpty())
+            <section>
+                <h2>Projetos recentes</h2>
+                <table>
+                    <tbody>
+                    @foreach ($recentes as $projeto)
+                        <tr>
+                            <td><a href="{{ route('projetos.show', $projeto) }}">{{ $projeto->codigo }}</a></td>
+                            <td>{{ $projeto->nome }}</td>
+                            <td>{{ $projeto->nomeDaFase() }}</td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+            </section>
+        @endif
+    </div>
 @endsection

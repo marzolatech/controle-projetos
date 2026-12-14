@@ -1,4 +1,4 @@
-@extends('layouts.base')
+@extends('layouts.app')
 @section('titulo', $cargo->exists ? 'Editar cargo' : 'Novo cargo')
 @section('classe', 'largo')
 @section('conteudo')

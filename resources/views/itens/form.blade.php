@@ -1,4 +1,4 @@
-@extends('layouts.base')
+@extends('layouts.app')
 @section('titulo', $item->exists ? 'Editar item '.$item->codigo : 'Novo item')
 @section('conteudo')
     @include('_mensagens')
