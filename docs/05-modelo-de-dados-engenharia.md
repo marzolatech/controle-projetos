@@ -7,20 +7,32 @@ Escopo: engenharia de produto e processo. **Fora do escopo (ERP):** estoque, cus
 
 1. **Tudo pertence a uma empresa.** Toda tabela de negócio tem `empresa_id`, e toda consulta é filtrada por ela (escopo global no modelo) mais política de acesso. Cada módulo ganha testes de isolamento: o usuário da empresa A nunca lê, grava nem baixa nada da empresa B.
 2. **Revisão liberada é imutável.** Depois de liberada, nada nela muda. Qualquer mudança cria a próxima revisão. A imutabilidade é imposta no código, por testes e pela trilha de auditoria.
-3. **Quem edita não libera** quando a empresa tem mais de um usuário. Em empresa com um usuário só, ele pode liberar e a auditoria registra o motivo (uso do perfil único).
+3. **Separação de funções como controle configurável** (ver 3.11): quando ativo, quem editou uma revisão não a libera. Empresa com um único usuário tem autonomia total e a auditoria registra que a liberação foi feita sem separação.
+7. **Controles dependem da empresa, a integridade não.** Segmentos de norma podem ser ligados, em aviso ou desligados (3.11). Isolamento entre empresas, 2FA, trilha de auditoria e imutabilidade de revisão liberada ficam **sempre ativos**.
 4. **Arquivos fora da pasta pública**, com nome aleatório, hash SHA-256, verificação do conteúdo real e download sempre como anexo. Cada download é auditado.
 5. **Auditoria de tudo que importa**, usando a trilha com hash encadeado que já existe (decisão D24).
 6. **Códigos automáticos por empresa** (ex.: `FT-000123`), com opção de código próprio quando a empresa já tem o seu. Código nunca é reaproveitado.
 
-## 2. Perfis dentro da empresa
+## 2. Cargos e permissões
 
-| Perfil | Pode |
-|---|---|
-| Leitor | Ver e baixar o que está liberado |
-| Editor | Criar e editar rascunhos (itens, revisões, estruturas, roteiros, cadastros), enviar arquivos, pedir revisão |
-| Aprovador | Tudo do editor, mais liberar revisões e aprovar mudanças |
+Modelo em três camadas, para ser flexível sem virar uma matriz impossível de administrar:
 
-O administrador do sistema (Marzola Tech) gerencia empresas e convites e **não** vê dados de projeto das empresas por padrão (menor privilégio).
+1. **Permissão** (camada básica, fixa no código): *área* + *ação*.
+   - Áreas: projetos, itens e revisões, estruturas, roteiros, ferramentas, máquinas e processos, arquivos, links externos, pedidos de mudança, relatórios e auditoria, usuários e cargos, configurações e segmentos normativos.
+   - Ações: ver, criar, editar, enviar para revisão, liberar, baixar arquivos, compartilhar externamente, obsoletar ou excluir, exportar.
+2. **Cargo** (pacote de permissões, editável por empresa). Vêm prontos e podem ser copiados e ajustados: *Administrador da empresa*, *Engenharia*, *Aprovador*, *Qualidade*, *Fabricação e processo*, *Leitor*.
+3. **Ajustes por usuário**: ligar ou desligar permissões avulsas sobre o cargo, sempre com a mudança auditada.
+
+Regras de segurança do modelo:
+- **Negar por padrão:** o que não foi concedido não existe.
+- Sempre existe ao menos um *Administrador da empresa*; o último não pode ser removido nem rebaixado.
+- Mudar cargo ou permissão exige confirmar a senha de novo e fica na trilha de auditoria (quem, quando, de quê para quê).
+- **Empresa com um único usuário:** ele é Administrador da empresa e tem todas as permissões. Ao convidar o segundo usuário, o sistema abre a tela de cargos e recomenda a atribuição, mas **não remove nada automaticamente**: o administrador decide.
+- Com a separação de funções ativa (3.11), vale também uma verificação por registro: quem editou uma revisão não a libera, mesmo que tenha a permissão de liberar.
+- Uma única lista central de permissões alimenta as políticas de acesso, e há teste de matriz por cargo para impedir regressão.
+- Fase posterior: restringir um usuário a **projetos específicos**.
+
+O administrador do sistema (Marzola Tech) gerencia empresas e convites e **não** vê dados de projeto por padrão. Acesso de suporte, se um dia for necessário, é concedido pela empresa, com prazo e auditoria.
 
 ## 3. Entidades
 
@@ -59,14 +71,14 @@ Manutenção preventiva (ISO 9001, 7.1.3): intervalo, última e próxima manuten
 `processos`: catálogo da empresa (corte, usinagem, solda, montagem, inspeção, pintura, SMT, programação, teste funcional…), usado nas operações. Vem com uma lista inicial editável.
 
 ### 3.7 Roteiros de fabricação
-Um roteiro **pertence a uma revisão de item** e é liberado junto com ela.
-`roteiro_operacoes`: revisão, **número da operação** (10, 20, 30…), processo, tipo (fabricação, inspeção, teste), descrição, instruções de trabalho, tempos de preparação e de execução (minutos), observações de segurança e qualidade.
-`operacao_maquinas`: máquina **preferencial** e alternativas aceitas.
+Roteiros **pertencem a uma revisão de item** e são liberados junto com ela.
+`roteiros`: revisão, **tipo** (*padrão* ou *alternativo*), nome, **condição de uso** (obrigatória no alternativo: por que e quando usar, por exemplo "máquina A parada" ou "lote acima de 500"). Cada revisão tem **um roteiro padrão** e zero ou mais alternativos.
+`roteiro_operacoes`: roteiro, **número da operação** (10, 20, 30…), processo, tipo (fabricação, inspeção, teste), descrição, instruções de trabalho, tempos de preparação e de execução (minutos), observações de segurança e qualidade, e a **máquina da operação**. No roteiro padrão ficam as máquinas padrão; um roteiro alternativo traz as suas máquinas.
 `operacao_ferramentas`: ferramentas, dispositivos e instrumentos usados, com observação (ex.: torque, programa).
 `operacao_caracteristicas`: características de inspeção (descrição, valor nominal, tolerância, método, instrumento), base do plano de controle.
 `operacao_arquivos`: arquivos de apoio da operação (programa CNC, desenho de detalhe, foto de referência).
 
-Controle de recursos: ferramenta com **calibração vencida** ou máquina **em manutenção ou baixada** gera alerta no roteiro e no pacote de fabricação, e **bloqueia a liberação** de um roteiro novo. Em roteiro já liberado, aparece o aviso, e a decisão de seguir é humana.
+Controle de recursos: ferramenta com **calibração vencida** ou máquina **em manutenção ou baixada** gera alerta no roteiro e no pacote de fabricação. Conforme o segmento normativo (3.11), isso só avisa ou **bloqueia a liberação** de um roteiro novo. Em roteiro já liberado aparece o aviso, e a decisão de seguir é humana.
 
 ### 3.8 Arquivos
 `arquivos`: empresa, nome, **tipo de documento** (desenho, modelo 3D, esquemático, Gerber, programa CNC, instrução de trabalho, planilha, certificado, relatório, imagem, outro), formato.
@@ -83,6 +95,29 @@ Pacote de fabricação: a partir de uma revisão **liberada**, reúne os arquivo
 ### 3.10 Pedidos de mudança (fase posterior)
 `pedidos_mudanca`: solicitação, motivo, itens afetados (a consulta "onde é usado" mostra o impacto), análise, decisão do aprovador, implementação (nova revisão) e verificação. Fica por último porque depende do resto.
 
+### 3.11 Segmentos normativos e perfis de requisitos
+
+Para não prender o sistema a uma norma nem a um tipo de peça, as regras de conformidade são **configuráveis**:
+
+**Segmentos normativos (por empresa).** Cada segmento é um conjunto de controles ligado a uma referência, por exemplo: projeto e desenvolvimento (ISO 9001, 8.3), controle de mudanças (8.5.6), recursos de medição e calibração (7.1.5), manutenção de máquinas (7.1.3), gestão de configuração (ISO 10007), separação de funções na liberação, requisitos para eletrônica (IPC), portões de APQP, requisitos para produto regulado.
+Cada segmento tem três modos:
+- **Obrigatório:** o controle bloqueia a ação (por exemplo, impede liberar com calibração vencida).
+- **Aviso:** o sistema alerta e deixa seguir, registrando que seguiu com o alerta.
+- **Desligado:** não se aplica, para empresas em fase de implantação ou fora da norma.
+
+Salvaguardas:
+- Só quem tem a permissão de *configurações e segmentos* altera o modo, **com justificativa**, e a mudança fica na trilha de auditoria (quem, quando, de quê para quê, por quê).
+- Desligar não apaga dados nem histórico.
+- Cada revisão liberada guarda **quais controles estavam vigentes** na hora da liberação. Assim, o auditor vê exatamente sob quais regras foi liberada, e nunca se reescreve o passado.
+- Relatórios e o painel mostram a **situação por segmento** (em conformidade, com pendências, desligado). O sistema não afirma conformidade com segmento desligado.
+- Existe um núcleo que **não é desligável**: isolamento entre empresas, 2FA, trilha de auditoria e imutabilidade de revisão liberada.
+
+**Perfis de requisitos (por item).** Em vez de amarrar regras ao *tipo* do item, cada item recebe uma ou mais **habilitações**, escolhidas no cadastro. Exemplos: *Mecânico*, *Eletrônico (placa)*, *Firmware*, *Produto regulado*. Uma peça pode ter mais de uma, e os dois tipos de empresa (eletrônica e mecânica) usam o mesmo sistema.
+Cada perfil define: campos extras do cadastro, lista de verificação para liberar, tipos de arquivo esperados (por exemplo Gerber no eletrônico, desenho com tolerâncias no mecânico) e características de inspeção sugeridas. Os perfis vêm prontos e são editáveis por empresa.
+Regra de composição: as exigências de um item são a soma do **perfil escolhido** com os **segmentos normativos ativos** da empresa, aplicando em cada controle o modo (obrigatório, aviso ou desligado).
+
+Tabelas: `empresa_segmentos` (empresa, segmento, modo, alterado por, justificativa), `segmento_historico`, `perfis_requisitos` (empresa, nome, campos, lista de verificação), `item_perfis` (item, perfil), `revisao_controles_vigentes` (revisão, controles e modos na liberação), `cargos`, `cargo_permissoes`, `usuario_cargo`, `usuario_permissoes_ajustes`.
+
 ## 4. Numeração
 
 `sequencias`: empresa, tipo (item, projeto, ferramenta, máquina), prefixo, último número. A geração do próximo código usa bloqueio de linha para não repetir.
@@ -96,7 +131,7 @@ Pacote de fabricação: a partir de uma revisão **liberada**, reúne os arquivo
 
 ## 6. Ordem de construção
 
-1. Projetos, itens, revisões, perfis e anexos com upload seguro.
+1. Cargos e permissões, segmentos normativos (configuração), perfis de requisitos, projetos, itens, revisões e anexos com upload seguro. A base de permissões e de regras vem primeiro porque todo o resto passa por ela.
 2. Cadastros de ferramentas, máquinas e processos, com calibração e manutenção.
 3. Estrutura em árvore, onde-usado e comparação de revisões.
 4. Roteiros de fabricação ligando máquinas, ferramentas, características de inspeção e arquivos.

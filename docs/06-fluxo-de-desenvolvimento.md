@@ -138,8 +138,13 @@ Listas de verificação editáveis por tipo de item e por fase:
 
 Modelos de relatório: ata de análise crítica, relatório de verificação, relatório de validação, relatório do primeiro artigo, folha de revisão. A geração em PDF e Word vem depois da base de dados.
 
-## 8. Perguntas em aberto
+## 8. Decisões sobre o uso do fluxo
 
-1. Primeiros usuários: o produto é eletrônico, mecânico ou os dois? (define os modelos iniciais)
-2. Algum cliente trabalha com produto regulado (médico, automotivo, aeroespacial)? Se sim, o fluxo precisa de portões e evidências adicionais.
-3. O roteiro aceita **máquina preferencial e alternativas** por operação (proposta atual)?
+1. **Eletrônico e mecânico:** o sistema atende os dois. As exigências não ficam presas ao tipo da peça: cada item recebe **perfis de requisitos** (Mecânico, Eletrônico, Firmware, Produto regulado…) no cadastro, e a empresa pode criar os seus (docs/05, 3.11).
+2. **Normas ligadas ou desligadas:** a empresa ativa ou desativa cada **segmento normativo** em três modos (obrigatório, aviso, desligado), com justificativa e auditoria. Isso atende empresas em implantação ou fora da norma, e mostra ao auditor, em cada revisão liberada, **quais controles valiam na época**. O núcleo de integridade (isolamento, 2FA, auditoria, imutabilidade) não é desligável.
+3. **Roteiros:** cada revisão tem um **roteiro padrão**, com as máquinas padrão, e pode ter **roteiros alternativos** com outras máquinas e a condição de uso de cada um.
+4. **Autonomia e cargos:** empresa com um único usuário tem autonomia total. Ao entrar o segundo, o administrador define cargos e permissões; a separação entre quem projeta e quem libera é um controle configurável (segmento), não uma regra fixa.
+
+## 9. Perguntas em aberto
+
+1. Quais segmentos normativos devem existir na primeira versão? Proposta: ISO 9001 projeto e desenvolvimento (8.3), controle de mudanças (8.5.6), calibração (7.1.5), manutenção (7.1.3), separação de funções, e eletrônica (IPC). APQP e produto regulado ficam para quando houver cliente que precise.
