@@ -30,6 +30,7 @@ Formato: data, decisão, motivo, status. Atualizar ao fim de cada conversa.
 | D17 | O envio usa `--delete` com proteção de `.env`, `.htpasswd`, `storage/` e `.well-known/`, e os caminhos de destino são limitados por uma lista fixa no workflow. Modo simulação é o padrão | Evita apagar dados do servidor ou outro site da conta por erro de configuração | Decidido |
 | D18 | O usuário FTP `homologdeploy` e os secrets `FTP_*` serão removidos | Conta que só fala FTP sem criptografia é risco sem benefício | A fazer |
 | D19 | Conexão SSH fixada em `aes256-ctr` + `hmac-sha2-256` + chave de host ed25519. Chave de deploy testada em 2026-12-11 (login por chave aceito; sem terminal interativo por causa do `restrict`) | O padrão do cliente Windows falhou com "Corrupted MAC"; esta combinação conectou | Decidido |
+| D20 | Primeiro administrador criado só por `php8.4 artisan app:criar-admin` (senha pedida no terminal, mín. 14 caracteres com maiúscula/minúscula/número/símbolo; recusa se já existir usuário). 2FA obrigatório: sem 2FA confirmado o usuário só acessa a tela de ativação. Recuperação de senha por e-mail desativada até configurar o SMTP | Cadastro público não existe; senha nunca passa por chat ou histórico do shell; ISO 27001 A.5.17 / A.8.5 | Decidido |
 
 ## Pendências para verificar
 - Saídas do SSH (`php -v`, `php -m`, caminho do binário, `htpasswd`) para conferir extensões e preparar o agendador.

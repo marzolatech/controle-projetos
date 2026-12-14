@@ -73,7 +73,7 @@ return [
     |
     */
 
-    'home' => '/home',
+    'home' => '/painel',
 
     /*
     |--------------------------------------------------------------------------
@@ -164,7 +164,7 @@ return [
     'features' => [
         // Cadastro publico desativado: usuarios sao criados pelo administrador da empresa (docs/00).
         // Features::registration(),
-        Features::resetPasswords(),
+        // Recuperacao de senha desativada ate o e-mail (SMTP) ser configurado.
         // Features::emailVerification(),
         Features::updateProfileInformation(),
         Features::updatePasswords(),

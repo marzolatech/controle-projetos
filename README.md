@@ -88,8 +88,21 @@ No servidor da Locaweb o PHP da linha de comando é o binário `php8.4` (o `php`
 
 Abrir o SSH, rodar o workflow (primeiro em simulação, se houver dúvida). Se o pull request tem migrations: backup manual antes e marcar as duas opções.
 
+## Primeiro administrador
+
+Depois do deploy, do `.env` e das migrations, no SSH (a senha é pedida no terminal, nunca como argumento):
+
+```
+cd ~/homolog-app
+php8.4 artisan app:criar-admin --nome="Seu Nome" --email=voce@exemplo.com.br
+```
+
+O comando só funciona enquanto não existir nenhum usuário. No primeiro login o sistema exige ativar o 2FA (QR code no aplicativo autenticador) e mostra os códigos de recuperação uma única vez: guarde-os no gerenciador de senhas.
+
 ## Limitações conhecidas
 
 - O deploy exige a janela de SSH aberta (decisão de segurança, mas também limitação da hospedagem).
 - Arquivos colocados à mão na pasta do site (`public_html/homolog`) são removidos no próximo deploy, exceto `.well-known/`.
 - A hospedagem compartilhada não serve para dados reais de clientes (ver `docs/03-seguranca-e-lgpd.md`).
+- O servidor da Locaweb (OpenSSH 8.0) não oferece troca de chaves pós-quânticas; o cliente avisa na conexão. É limitação do provedor; o pacote enviado não contém segredos.
+- Passkeys estão habilitadas no Fortify, mas ainda não têm tela; a recuperação de senha por e-mail está desativada até o SMTP existir.
