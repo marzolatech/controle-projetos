@@ -1,5 +1,9 @@
 <?php
 
+// Locaweb bloqueia a memoria executavel do JIT do PCRE; o Laravel transforma o aviso em erro 500.
+// Precisa rodar antes de qualquer preg_*. Decisao D21.
+ini_set('pcre.jit', '0');
+
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 

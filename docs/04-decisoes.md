@@ -31,6 +31,7 @@ Formato: data, decisão, motivo, status. Atualizar ao fim de cada conversa.
 | D18 | O usuário FTP `homologdeploy` e os secrets `FTP_*` serão removidos | Conta que só fala FTP sem criptografia é risco sem benefício | A fazer |
 | D19 | Conexão SSH fixada em `aes256-ctr` + `hmac-sha2-256` + chave de host ed25519. Chave de deploy testada em 2026-12-11 (login por chave aceito; sem terminal interativo por causa do `restrict`) | O padrão do cliente Windows falhou com "Corrupted MAC"; esta combinação conectou | Decidido |
 | D20 | Primeiro administrador criado só por `php8.4 artisan app:criar-admin` (senha pedida no terminal, mín. 14 caracteres com maiúscula/minúscula/número/símbolo; recusa se já existir usuário). 2FA obrigatório: sem 2FA confirmado o usuário só acessa a tela de ativação. Recuperação de senha por e-mail desativada até configurar o SMTP | Cadastro público não existe; senha nunca passa por chat ou histórico do shell; ISO 27001 A.5.17 / A.8.5 | Decidido |
+| D21 | `ini_set('pcre.jit', '0')` no topo de `public/index.php` | Na hospedagem compartilhada o PHP não consegue alocar memória do JIT do PCRE; o aviso vira exceção no Laravel e derruba a requisição com erro 500 (log: "Allocation of JIT memory failed"). Em VPS/cloud isso pode ser removido | Decidido |
 
 ## Pendências para verificar
 - Saídas do SSH (`php -v`, `php -m`, caminho do binário, `htpasswd`) para conferir extensões e preparar o agendador.
