@@ -37,3 +37,48 @@ textarea { width: 100%; box-sizing: border-box; padding: .6rem; border: 1px soli
 .fases li.atual { background: #1f4f8f; color: #fff; border-color: #1f4f8f; }
 details { margin: .75rem 0; }
 code { word-break: break-all; }
+
+/* ---- Painel (dashboard): topo, menu lateral retratil e conteudo ---- */
+body.com-painel { display: block; place-items: unset; min-height: 100vh; }
+.topo { position: sticky; top: 0; z-index: 10; height: 3.5rem; display: flex; align-items: center; gap: .75rem; padding: 0 1rem; background: #fff; border-bottom: 1px solid #e1e6ec; }
+.marca { display: flex; align-items: center; height: 100%; text-decoration: none; color: #1b2430; font-weight: 700; }
+.marca img { max-height: 2.4rem; max-width: 12rem; width: auto; }
+.sair { margin: 0 0 0 auto; }
+.botao-icone { margin: 0; padding: .45rem .6rem; background: transparent; color: #1b2430; display: inline-flex; align-items: center; gap: .4rem; border-radius: .4rem; }
+.botao-icone:hover { background: #eef1f5; }
+.estrutura { display: flex; min-height: calc(100vh - 3.5rem); }
+.menu { width: 15rem; flex: none; display: flex; flex-direction: column; justify-content: space-between; background: #fff; border-right: 1px solid #e1e6ec; padding: .75rem .5rem; box-sizing: border-box; position: sticky; top: 3.5rem; height: calc(100vh - 3.5rem); overflow-y: auto; }
+.menu ul { list-style: none; margin: 0; padding: 0; }
+.menu > ul a { display: flex; align-items: center; gap: .7rem; padding: .6rem .7rem; border-radius: .4rem; color: #1b2430; text-decoration: none; }
+.menu > ul a:hover { background: #eef1f5; }
+.menu > ul a.ativo { background: #e6eef8; color: #1f4f8f; font-weight: 600; }
+.icone { flex: none; }
+.conta { border-top: 1px solid #e1e6ec; padding-top: .5rem; margin: 0; }
+.conta summary { list-style: none; display: flex; align-items: center; gap: .6rem; padding: .5rem .6rem; border-radius: .4rem; cursor: pointer; }
+.conta summary::-webkit-details-marker { display: none; }
+.conta summary:hover { background: #eef1f5; }
+.conta .nome-conta { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
+.conta ul { padding: .3rem 0 0 2.6rem; }
+.conta ul a { display: block; padding: .35rem .4rem; color: #1b2430; text-decoration: none; font-size: .9rem; border-radius: .3rem; }
+.conta ul a:hover { background: #eef1f5; }
+.avatar { width: 2rem; height: 2rem; flex: none; border-radius: 50%; object-fit: cover; background: #1f4f8f; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 700; }
+.conteudo { flex: 1; min-width: 0; padding: 1.5rem 2rem; max-width: 72rem; box-sizing: border-box; }
+.conteudo h1 { margin-top: 0; }
+.menu-recolhido .menu { width: 3.6rem; }
+.menu-recolhido .menu > ul a span, .menu-recolhido .conta .nome-conta, .menu-recolhido .conta summary .icone { display: none; }
+.menu-recolhido .menu > ul a, .menu-recolhido .conta summary { justify-content: center; padding-left: 0; padding-right: 0; }
+.menu-recolhido .conta[open] > ul { position: fixed; left: 3.9rem; bottom: .75rem; z-index: 20; min-width: 13rem; padding: .4rem; background: #fff; border: 1px solid #e1e6ec; border-radius: .5rem; box-shadow: 0 4px 16px rgba(0,0,0,.15); }
+.cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin: 1rem 0; }
+.cartao-resumo { display: flex; flex-direction: column; gap: .2rem; padding: 1rem; background: #fff; border-radius: .6rem; box-shadow: 0 1px 6px rgba(0,0,0,.08); text-decoration: none; color: #1b2430; }
+.cartao-resumo .valor { font-size: 1.8rem; font-weight: 700; color: #1f4f8f; }
+.cartao-resumo .rotulo { font-size: .9rem; color: #5a6572; }
+.colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1.5rem; }
+.conteudo table { background: #fff; }
+.formulario { max-width: 34rem; }
+.foto-perfil { display: flex; align-items: center; gap: 1rem; }
+.foto-perfil .avatar { width: 4.5rem; height: 4.5rem; font-size: 1.4rem; }
+.logo-previa { max-height: 5rem; max-width: 18rem; border: 1px solid #e1e6ec; border-radius: .4rem; padding: .4rem; background: #fff; }
+@media (max-width: 799px) {
+  .conteudo { padding: 1rem; }
+  .rotulo-sair { display: none; }
+}

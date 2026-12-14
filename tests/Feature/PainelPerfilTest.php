@@ -1,0 +1,217 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Auditoria;
+use App\Models\Empresa;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class PainelPerfilTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake('local');
+    }
+
+    private function usuario(string $cargo = 'Administrador da empresa', ?Empresa $empresa = null): User
+    {
+        $empresa ??= Empresa::create(['nome' => 'Indústria Alfa']);
+
+        return User::factory()->comDoisFatores()->create([
+            'empresa_id' => $empresa->id,
+            'cargo_id' => $empresa->cargo($cargo)->id,
+        ]);
+    }
+
+    private function como(User $u): static
+    {
+        return $this->actingAs($u)->withSession(['auth.password_confirmed_at' => time()]);
+    }
+
+    private function png(string $nome = 'logo.png'): UploadedFile
+    {
+        return UploadedFile::fake()->image($nome, 800, 400);
+    }
+
+    public function test_painel_tem_topo_menu_lateral_e_botao_sair(): void
+    {
+        $u = $this->usuario();
+
+        $this->como($u)->get('/painel')->assertOk()
+            ->assertSee('id="menu-lateral"', false)
+            ->assertSee('id="alternar-menu"', false)
+            ->assertSee('action="'.route('logout').'"', false)
+            ->assertSee('Indústria Alfa')
+            ->assertSee(route('perfil.edit'), false)
+            ->assertSee(route('configuracoes.segmentos.index'), false);
+    }
+
+    public function test_menu_so_mostra_o_que_o_cargo_permite(): void
+    {
+        $u = $this->usuario('Leitor');
+
+        $this->como($u)->get('/painel')->assertOk()
+            ->assertSee(route('projetos.index'), false)
+            ->assertDontSee(route('equipe.index'), false)
+            ->assertDontSee(route('configuracoes.segmentos.index'), false)
+            ->assertDontSee(route('admin.empresas.index'), false);
+    }
+
+    public function test_paginas_do_painel_nao_usam_script_nem_estilo_inline(): void
+    {
+        $html = $this->como($this->usuario())->get('/painel')->getContent();
+
+        $this->assertStringNotContainsString('style="', $html);
+        $this->assertDoesNotMatchRegularExpression('/<script(?![^>]*\bsrc=)/i', $html);
+    }
+
+    public function test_painel_conta_apenas_dados_da_propria_empresa(): void
+    {
+        $a = $this->usuario();
+        $b = $this->usuario();
+        $this->como($a)->post('/projetos', ['nome' => 'Projeto A']);
+        $this->como($b)->post('/projetos', ['nome' => 'Projeto B']);
+
+        $this->como($a)->get('/painel')->assertSee('Projeto A')->assertDontSee('Projeto B');
+    }
+
+    public function test_perfil_salva_dados_pessoais_e_audita_so_os_nomes_dos_campos(): void
+    {
+        $u = $this->usuario();
+
+        $this->como($u)->post('/perfil', [
+            'name' => 'Carlos Marzola',
+            'funcao' => 'Engenheiro',
+            'setor' => 'P&D',
+            'telefone' => '(11) 99999-0000',
+            'data_nascimento' => '1985-03-20',
+        ])->assertSessionHasNoErrors();
+
+        $u->refresh();
+        $this->assertSame('Engenheiro', $u->funcao);
+        $this->assertSame('1985-03-20', $u->data_nascimento->format('Y-m-d'));
+
+        $registro = Auditoria::where('acao', 'perfil_atualizado')->latest('id')->firstOrFail();
+        $texto = json_encode($registro->dados);
+        $this->assertStringContainsString('data_nascimento', $texto);
+        $this->assertStringNotContainsString('1985', $texto);
+        $this->assertStringNotContainsString('99999', $texto);
+    }
+
+    public function test_perfil_valida_telefone_e_data_futura(): void
+    {
+        $u = $this->usuario();
+
+        $this->como($u)->post('/perfil', ['name' => 'X', 'telefone' => 'abc', 'data_nascimento' => now()->addDay()->format('Y-m-d')])
+            ->assertSessionHasErrors(['telefone', 'data_nascimento']);
+    }
+
+    public function test_perfil_nao_altera_cargo_empresa_nem_admin(): void
+    {
+        $u = $this->usuario('Leitor');
+        $cargo = $u->cargo_id;
+        $empresa = $u->empresa_id;
+
+        $this->como($u)->post('/perfil', ['name' => 'Novo', 'cargo_id' => 1, 'empresa_id' => 999, 'is_admin' => 1, 'email' => 'x@x.com'])->assertSessionHasNoErrors();
+
+        $u->refresh();
+        $this->assertSame($cargo, $u->cargo_id);
+        $this->assertSame($empresa, $u->empresa_id);
+        $this->assertFalse($u->is_admin);
+        $this->assertNotSame('x@x.com', $u->email);
+    }
+
+    public function test_foto_e_regravada_como_png_e_servida_so_ao_dono(): void
+    {
+        $u = $this->usuario();
+
+        $this->como($u)->post('/perfil', ['name' => $u->name, 'foto' => $this->png('foto.jpg')])->assertSessionHasNoErrors();
+        $u->refresh();
+
+        $this->assertNotNull($u->foto_path);
+        $this->assertStringEndsWith('.png', $u->foto_path);
+        Storage::disk('local')->assertExists($u->foto_path);
+        $this->como($u)->get('/perfil/foto')->assertOk()->assertHeader('Content-Type', 'image/png');
+
+        $outro = $this->usuario();
+        $this->como($outro)->get('/perfil/foto')->assertNotFound();
+    }
+
+    public function test_foto_rejeita_svg_e_arquivo_disfarcado(): void
+    {
+        $u = $this->usuario();
+        $svg = UploadedFile::fake()->createWithContent('x.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+        $php = UploadedFile::fake()->createWithContent('x.png', '<?php echo 1;');
+
+        $this->como($u)->post('/perfil', ['name' => $u->name, 'foto' => $svg])->assertSessionHasErrors('foto');
+        $this->como($u)->post('/perfil', ['name' => $u->name, 'foto' => $php])->assertSessionHasErrors('foto');
+        $this->assertNull($u->fresh()->foto_path);
+    }
+
+    public function test_trocar_e_remover_foto_apaga_o_arquivo_antigo(): void
+    {
+        $u = $this->usuario();
+        $this->como($u)->post('/perfil', ['name' => $u->name, 'foto' => $this->png()]);
+        $primeira = $u->fresh()->foto_path;
+
+        $this->como($u)->post('/perfil', ['name' => $u->name, 'foto' => $this->png()]);
+        $segunda = $u->fresh()->foto_path;
+        $this->assertNotSame($primeira, $segunda);
+        Storage::disk('local')->assertMissing($primeira);
+
+        $this->como($u)->post('/perfil', ['name' => $u->name, 'remover_foto' => 1]);
+        $this->assertNull($u->fresh()->foto_path);
+        Storage::disk('local')->assertMissing($segunda);
+    }
+
+    public function test_logo_da_empresa_aparece_no_topo_para_todos_da_empresa(): void
+    {
+        $admin = $this->usuario();
+        $leitor = $this->usuario('Leitor', $admin->empresa);
+
+        $this->como($admin)->post('/configuracoes/empresa', ['logo' => $this->png()])->assertSessionHasNoErrors();
+
+        $this->assertNotNull($admin->empresa->fresh()->logo_path);
+        $this->como($leitor)->get('/painel')->assertSee(route('empresa.logo'), false);
+        $this->como($leitor)->get('/empresa/logo')->assertOk()->assertHeader('Content-Type', 'image/png');
+    }
+
+    public function test_logo_nao_vaza_para_outra_empresa(): void
+    {
+        $a = $this->usuario();
+        $this->como($a)->post('/configuracoes/empresa', ['logo' => $this->png()]);
+        $b = $this->usuario();
+
+        $this->como($b)->get('/empresa/logo')->assertNotFound();
+    }
+
+    public function test_so_quem_altera_configuracoes_troca_o_logo(): void
+    {
+        $leitor = $this->usuario('Leitor');
+
+        $this->como($leitor)->post('/configuracoes/empresa', ['logo' => $this->png()])->assertForbidden();
+        $this->assertNull($leitor->empresa->fresh()->logo_path);
+    }
+
+    public function test_logo_exige_confirmacao_de_senha(): void
+    {
+        $admin = $this->usuario();
+
+        $this->actingAs($admin)->post('/configuracoes/empresa', ['logo' => $this->png()])->assertRedirect(route('password.confirm'));
+    }
+
+    public function test_logo_rejeita_svg(): void
+    {
+        $admin = $this->usuario();
+        $svg = UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
+
+        $this->como($admin)->post('/configuracoes/empresa', ['logo' => $svg])->assertSessionHasErrors('logo');
+    }
+}

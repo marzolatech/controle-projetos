@@ -1,4 +1,4 @@
-@extends('layouts.base')
+@extends('layouts.app')
 @section('titulo', 'Itens')
 @section('classe', 'largo')
 @section('conteudo')

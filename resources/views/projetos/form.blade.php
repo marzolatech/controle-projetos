@@ -1,4 +1,4 @@
-@extends('layouts.base')
+@extends('layouts.app')
 @section('titulo', $projeto->exists ? 'Editar projeto' : 'Novo projeto')
 @section('conteudo')
     @include('_mensagens')

@@ -1,4 +1,4 @@
-@extends('layouts.base')
+@extends('layouts.app')
 @section('titulo', $empresa->nome)
 @section('classe', 'largo')
 @section('conteudo')
