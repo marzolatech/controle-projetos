@@ -10,6 +10,7 @@
     <script src="{{ asset('js/menu.js') }}" defer></script>
     <script src="{{ asset('js/modais.js') }}" defer></script>
     <script src="{{ asset('js/relogio.js') }}" defer></script>
+    <script src="{{ asset('js/senha-olho.js') }}" defer></script>
 </head>
 @php($usuario = auth()->user())
 <body class="com-painel">

@@ -122,13 +122,18 @@ class RecuperacaoAcessoTest extends TestCase
             ->assertSessionHasErrors('password');
     }
 
-    public function test_pedidos_em_excesso_sao_limitados(): void
+    public function test_pedidos_em_excesso_sao_limitados_com_mensagem_amigavel(): void
     {
-        RateLimiter::clear('recuperacao:127.0.0.1');
-        for ($i = 0; $i < 6; $i++) {
+        RateLimiter::clear('recuperacao:password.email:127.0.0.1');
+
+        // varios pedidos seguidos (testes, engano) passam; o limite so pega abuso
+        for ($i = 0; $i < 20; $i++) {
             $this->post('/forgot-password', ['email' => 'x@exemplo.com'])->assertSessionHasNoErrors();
         }
-        $this->post('/forgot-password', ['email' => 'x@exemplo.com'])->assertStatus(429);
+
+        $this->from('/forgot-password')->post('/forgot-password', ['email' => 'x@exemplo.com'])
+            ->assertRedirect('/forgot-password')
+            ->assertSessionHasErrors('email');
     }
 
     public function test_administrador_reenvia_o_acesso_para_o_e_mail_do_usuario(): void

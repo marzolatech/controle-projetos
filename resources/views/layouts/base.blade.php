@@ -8,16 +8,16 @@
     <title>@yield('titulo') - Marzola Tech</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <script src="{{ asset('js/relogio.js') }}" defer></script>
-    <script src="{{ asset('js/visitante.js') }}" defer></script>
+    <script src="{{ asset('js/senha-olho.js') }}" defer></script>
     <script src="{{ asset('js/modais.js') }}" defer></script>
 </head>
 <body class="visitante">
 <header class="barra-topo barra-visitante">
-    <span class="marca">
+    <a class="marca" href="{{ route('login') }}" title="Ir para o início">
         <img class="marca-logo" src="{{ asset('img/logo-claro.png') }}" alt="" width="32" height="32">
         <span class="marca-nome">Marzola Tech</span>
         <span class="marca-sistema">Sistema de Engenharia</span>
-    </span>
+    </a>
     <div class="estado">
         <span class="situacao"><i class="ponto"></i>Ambiente: {{ config('seguranca.ambiente') }}</span>
         <time id="relogio" class="relogio" datetime="{{ now()->timezone('America/Sao_Paulo')->toIso8601String() }}">{{ now()->timezone('America/Sao_Paulo')->format('d/m/Y, H:i') }}</time>

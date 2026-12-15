@@ -18,9 +18,6 @@
         <div class="campo">
             @include('layouts._icone', ['nome' => 'cadeado', 'tamanho' => 18])
             <input id="password" name="password" type="password" placeholder="Digite sua senha" autocomplete="current-password" required>
-            <button type="button" class="olho" data-alternar-senha="password" aria-pressed="false" aria-label="Mostrar a senha">
-                @include('layouts._icone', ['nome' => 'olho', 'tamanho' => 18])
-            </button>
         </div>
         @if (config('seguranca.email_ativo'))
             <p class="esqueci"><a href="{{ route('password.request') }}">Esqueceu a senha?</a></p>

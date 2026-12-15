@@ -110,3 +110,5 @@ Nota: certificação ISO só é concedida por organismo certificador acreditado.
 - O administrador nunca vê nem define senha: o link vai para o e-mail da pessoa. Administrador da empresa age sobre a própria empresa (não sobre si mesmo; não administradores não agem sobre administradores); o administrador do sistema age sobre usuários de empresas (para o caso do administrador da empresa), com confirmação da identidade fora do sistema. Até 3 reenvios por usuário a cada 10 minutos. Tudo na auditoria.
 - Com o e-mail ligado, o convite vai por e-mail e o link deixa de aparecer na tela (o administrador não pode aceitar o convite no lugar da pessoa).
 
+
+- Ajuste (D46): o limite da recuperação passou a 20 pedidos por 10 minutos por endereço, separado para "pedir link" e "definir senha", com mensagem na própria tela (o limite de 6 dava 429 em testes e prejudicaria uma empresa inteira atrás do mesmo endereço). Todo campo de senha ganha o botão de olho por `public/js/senha-olho.js`. O logo/nome do topo é link (painel quando logado, login quando visitante).
