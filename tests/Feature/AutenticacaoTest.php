@@ -90,7 +90,7 @@ class AutenticacaoTest extends TestCase
     {
         $this->get('/login')->assertOk()
             ->assertSee('Acesso ao sistema')
-            ->assertSee('data-alternar-senha="password"', false)
+            ->assertSee('js/senha-olho.js', false)
             ->assertSee('Entrar no sistema')
             ->assertDontSee('style=', false);
     }

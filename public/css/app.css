@@ -279,3 +279,10 @@ body.visitante { display: flex; flex-direction: column; place-items: unset; min-
 .esqueci a { color: var(--suave); }
 .esqueci a:hover { color: var(--laranja); }
 .marca img.marca-logo { width: 2.4rem; height: 2.4rem; max-width: none; max-height: none; padding: 0; background: transparent; border-radius: 0; }
+
+/* Botao de olho em qualquer campo de senha */
+.campo-senha { position: relative; }
+.campo-senha input[type=password], .campo-senha input[type=text] { padding-right: 2.8rem; }
+.campo-senha .olho { position: absolute; right: .3rem; top: 50%; transform: translateY(-50%); margin: 0; padding: .4rem; background: transparent; color: #7b8591; border: 0; border-radius: .4rem; display: inline-flex; }
+.campo-senha .olho:hover { background: #eef1f5; color: var(--texto); }
+.campo input[type=text][name=password], .campo input[type=text][name=password_confirmation] { padding-right: 2.8rem; }
