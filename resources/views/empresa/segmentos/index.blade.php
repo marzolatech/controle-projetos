@@ -37,6 +37,8 @@
                     </select>
                     <label for="just-{{ $id }}">Justificativa (obrigatória)</label>
                     <input id="just-{{ $id }}" name="justificativa" type="text" minlength="10" maxlength="1000" required>
+                    <label for="senha-{{ $id }}">Sua senha (para confirmar a alteração)</label>
+                    <input id="senha-{{ $id }}" name="senha_atual" type="password" autocomplete="current-password" required>
                     <button type="submit">Salvar</button>
                 </form>
             @endcan

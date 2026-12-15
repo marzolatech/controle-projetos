@@ -438,11 +438,11 @@ class CargosPermissoesTest extends TestCase
         $admin = $this->usuario($empresa, 'Administrador da empresa');
         $this->agindoComo($admin);
 
-        $this->put('/configuracoes/segmentos/calibracao', ['modo' => 'obrigatorio', 'justificativa' => 'curto'])
+        $this->put('/configuracoes/segmentos/calibracao', ['senha_atual' => 'password', 'modo' => 'obrigatorio', 'justificativa' => 'curto'])
             ->assertSessionHasErrors('justificativa');
         $this->assertSame('aviso', $empresa->modoDoSegmento('calibracao'));
 
-        $this->put('/configuracoes/segmentos/calibracao', ['modo' => 'obrigatorio', 'justificativa' => 'Auditoria de certificação em março'])
+        $this->put('/configuracoes/segmentos/calibracao', ['senha_atual' => 'password', 'modo' => 'obrigatorio', 'justificativa' => 'Auditoria de certificação em março'])
             ->assertSessionHasNoErrors();
         $this->assertSame('obrigatorio', $empresa->modoDoSegmento('calibracao'));
 
@@ -461,14 +461,14 @@ class CargosPermissoesTest extends TestCase
         $b = $this->empresa('B');
 
         $this->agindoComo($this->usuario($a, 'Administrador da empresa'))
-            ->put('/configuracoes/segmentos/manutencao', ['modo' => 'desligado', 'justificativa' => 'Em fase de implantação'])
+            ->put('/configuracoes/segmentos/manutencao', ['senha_atual' => 'password', 'modo' => 'desligado', 'justificativa' => 'Em fase de implantação'])
             ->assertSessionHasNoErrors();
 
         $this->assertSame('desligado', $a->modoDoSegmento('manutencao'));
         $this->assertSame('aviso', $b->modoDoSegmento('manutencao'));
 
         // segundo registro de historico depois de religar
-        $this->put('/configuracoes/segmentos/manutencao', ['modo' => 'aviso', 'justificativa' => 'Implantação concluída'])->assertSessionHasNoErrors();
+        $this->put('/configuracoes/segmentos/manutencao', ['senha_atual' => 'password', 'modo' => 'aviso', 'justificativa' => 'Implantação concluída'])->assertSessionHasNoErrors();
         $this->assertSame(2, Auditoria::where('acao', 'segmento_alterado')->where('empresa_id', $a->id)->count());
         $this->assertSame(0, Auditoria::where('acao', 'segmento_alterado')->where('empresa_id', $b->id)->count());
     }
@@ -478,8 +478,8 @@ class CargosPermissoesTest extends TestCase
         $empresa = $this->empresa();
         $this->agindoComo($this->usuario($empresa, 'Administrador da empresa'));
 
-        $this->put('/configuracoes/segmentos/nao_existe', ['modo' => 'aviso', 'justificativa' => 'Teste de segmento'])->assertNotFound();
-        $this->put('/configuracoes/segmentos/calibracao', ['modo' => 'qualquer', 'justificativa' => 'Teste de modo inválido'])->assertSessionHasErrors('modo');
+        $this->put('/configuracoes/segmentos/nao_existe', ['senha_atual' => 'password', 'modo' => 'aviso', 'justificativa' => 'Teste de segmento'])->assertNotFound();
+        $this->put('/configuracoes/segmentos/calibracao', ['senha_atual' => 'password', 'modo' => 'qualquer', 'justificativa' => 'Teste de modo inválido'])->assertSessionHasErrors('modo');
     }
 
     public function test_so_quem_tem_permissao_altera_segmentos(): void
@@ -488,17 +488,23 @@ class CargosPermissoesTest extends TestCase
         $leitor = $this->usuario($empresa, 'Leitor', ['permissoes_ajustes' => ['configuracoes.ver' => true]]);
 
         $this->agindoComo($leitor)->get('/configuracoes/segmentos')->assertOk()->assertDontSee('Novo modo');
-        $this->put('/configuracoes/segmentos/calibracao', ['modo' => 'desligado', 'justificativa' => 'Tentativa sem permissão'])->assertForbidden();
+        $this->put('/configuracoes/segmentos/calibracao', ['senha_atual' => 'password', 'modo' => 'desligado', 'justificativa' => 'Tentativa sem permissão'])->assertForbidden();
         $this->assertSame('aviso', $empresa->modoDoSegmento('calibracao'));
     }
 
-    public function test_alterar_segmento_exige_confirmar_a_senha(): void
+    public function test_segmentos_abrem_sem_senha_mas_salvar_exige_a_senha(): void
     {
         $empresa = $this->empresa();
+        $admin = $this->usuario($empresa, 'Administrador da empresa');
 
-        $this->actingAs($this->usuario($empresa, 'Administrador da empresa'))
-            ->put('/configuracoes/segmentos/calibracao', ['modo' => 'desligado', 'justificativa' => 'Sem confirmar a senha'])
-            ->assertRedirect(route('password.confirm'));
+        $this->actingAs($admin)->get('/configuracoes/segmentos')->assertOk();
+
+        $this->actingAs($admin)
+            ->put('/configuracoes/segmentos/calibracao', ['modo' => 'desligado', 'justificativa' => 'Sem informar a senha'])
+            ->assertSessionHasErrors('senha_atual');
+        $this->actingAs($admin)
+            ->put('/configuracoes/segmentos/calibracao', ['senha_atual' => 'errada', 'modo' => 'desligado', 'justificativa' => 'Com senha errada'])
+            ->assertSessionHasErrors('senha_atual');
         $this->assertSame('aviso', $empresa->modoDoSegmento('calibracao'));
     }
 }

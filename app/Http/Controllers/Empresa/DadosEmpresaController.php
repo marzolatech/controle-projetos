@@ -22,7 +22,8 @@ class DadosEmpresaController extends Controller
         $request->validate([
             'logo' => ['nullable', 'file', 'max:2048'],
             'remover_logo' => ['nullable', 'boolean'],
-        ]);
+            'senha_atual' => ['required', 'current_password'],
+        ], ['senha_atual.required' => 'Informe sua senha para salvar.', 'senha_atual.current_password' => 'Senha incorreta.']);
 
         $empresa = $request->user()->empresa;
 

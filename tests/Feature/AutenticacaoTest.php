@@ -60,6 +60,32 @@ class AutenticacaoTest extends TestCase
             ->assertSee('action="'.route('logout').'"', false);
     }
 
+    public function test_desafio_de_2fa_so_tem_o_campo_do_codigo_e_a_ajuda_de_acesso(): void
+    {
+        $u = $this->usuarioComDoisFatores();
+        $this->post('/login', ['email' => $u->email, 'password' => 'password']);
+
+        $this->get('/two-factor-challenge')->assertOk()
+            ->assertSee('name="code"', false)
+            ->assertDontSee('recovery_code', false)
+            ->assertSee('id="ajuda-acesso"', false)
+            ->assertSee('administrador do sistema');
+    }
+
+    public function test_login_tem_esqueci_a_senha_em_janela_modal(): void
+    {
+        $this->get('/login')->assertOk()
+            ->assertSee('data-modal="ajuda-acesso"', false)
+            ->assertSee('Gestão de Engenharia');
+    }
+
+    public function test_cabecalho_do_painel_tem_ajuda(): void
+    {
+        $this->actingAs($this->usuarioComDoisFatores())->get('/painel')->assertOk()
+            ->assertSee('data-modal="ajuda"', false)
+            ->assertSee('id="ajuda"', false);
+    }
+
     public function test_tela_de_login_tem_barra_escura_e_botao_de_ver_senha(): void
     {
         $this->get('/login')->assertOk()

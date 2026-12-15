@@ -33,7 +33,12 @@ class SegmentoController extends Controller
         $dados = $request->validate([
             'modo' => ['required', Rule::in(array_keys(config('segmentos.modos')))],
             'justificativa' => ['required', 'string', 'min:10', 'max:1000'],
-        ], ['justificativa.min' => 'Descreva o motivo da mudança (mínimo de 10 caracteres).']);
+            'senha_atual' => ['required', 'current_password'],
+        ], [
+            'justificativa.min' => 'Descreva o motivo da mudança (mínimo de 10 caracteres).',
+            'senha_atual.required' => 'Informe sua senha para salvar.',
+            'senha_atual.current_password' => 'Senha incorreta.',
+        ]);
 
         $empresa = $request->user()->empresa;
         $de = $empresa->modoDoSegmento($segmento);

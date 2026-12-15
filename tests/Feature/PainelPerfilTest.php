@@ -177,7 +177,7 @@ class PainelPerfilTest extends TestCase
         $admin = $this->usuario();
         $leitor = $this->usuario('Leitor', $admin->empresa);
 
-        $this->como($admin)->post('/configuracoes/empresa', ['logo' => $this->png()])->assertSessionHasNoErrors();
+        $this->como($admin)->post('/configuracoes/empresa', ['logo' => $this->png(), 'senha_atual' => 'password'])->assertSessionHasNoErrors();
 
         $this->assertNotNull($admin->empresa->fresh()->logo_path);
         $this->como($leitor)->get('/painel')->assertSee(route('empresa.logo'), false);
@@ -187,7 +187,7 @@ class PainelPerfilTest extends TestCase
     public function test_logo_nao_vaza_para_outra_empresa(): void
     {
         $a = $this->usuario();
-        $this->como($a)->post('/configuracoes/empresa', ['logo' => $this->png()]);
+        $this->como($a)->post('/configuracoes/empresa', ['logo' => $this->png(), 'senha_atual' => 'password']);
         $b = $this->usuario();
 
         $this->como($b)->get('/empresa/logo')->assertNotFound();
@@ -197,15 +197,8 @@ class PainelPerfilTest extends TestCase
     {
         $leitor = $this->usuario('Leitor');
 
-        $this->como($leitor)->post('/configuracoes/empresa', ['logo' => $this->png()])->assertForbidden();
+        $this->como($leitor)->post('/configuracoes/empresa', ['logo' => $this->png(), 'senha_atual' => 'password'])->assertForbidden();
         $this->assertNull($leitor->empresa->fresh()->logo_path);
-    }
-
-    public function test_logo_exige_confirmacao_de_senha(): void
-    {
-        $admin = $this->usuario();
-
-        $this->actingAs($admin)->post('/configuracoes/empresa', ['logo' => $this->png()])->assertRedirect(route('password.confirm'));
     }
 
     public function test_logo_rejeita_svg(): void
@@ -213,7 +206,7 @@ class PainelPerfilTest extends TestCase
         $admin = $this->usuario();
         $svg = UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
 
-        $this->como($admin)->post('/configuracoes/empresa', ['logo' => $svg])->assertSessionHasErrors('logo');
+        $this->como($admin)->post('/configuracoes/empresa', ['logo' => $svg, 'senha_atual' => 'password'])->assertSessionHasErrors('logo');
     }
 
     public function test_listas_trazem_janelas_modais_para_criar(): void
@@ -232,7 +225,7 @@ class PainelPerfilTest extends TestCase
     {
         $u = $this->usuario('Leitor');
 
-        $this->como($u)->get('/projetos')->assertOk()->assertDontSee('novo-projeto')->assertDontSee('<dialog', false);
+        $this->como($u)->get('/projetos')->assertOk()->assertDontSee('novo-projeto');
     }
 
     public function test_modal_volta_aberto_com_o_erro_de_validacao(): void
@@ -311,14 +304,17 @@ class PainelPerfilTest extends TestCase
         $this->como($leitor)->get('/painel')->assertDontSee('class="selo"', false);
     }
 
-    public function test_configuracoes_pedem_a_senha_antes_do_formulario_e_nao_depois_do_envio(): void
+    public function test_dados_da_empresa_abrem_sem_senha_e_salvar_exige_a_senha(): void
     {
         $u = $this->usuario();
 
-        // Sem confirmacao recente, a propria pagina (GET) leva a confirmar a senha. Assim o envio
-        // do arquivo nunca cai no desvio da confirmacao e se perde (o logo "nao aparecia").
-        $this->actingAs($u)->get('/configuracoes/empresa')->assertRedirect(route('password.confirm'));
-        $this->actingAs($u)->get('/configuracoes/segmentos')->assertRedirect(route('password.confirm'));
-        $this->como($u)->get('/configuracoes/empresa')->assertOk();
+        $this->actingAs($u)->get('/configuracoes/empresa')->assertOk();
+
+        $this->actingAs($u)->post('/configuracoes/empresa', ['logo' => $this->png()])->assertSessionHasErrors('senha_atual');
+        $this->actingAs($u)->post('/configuracoes/empresa', ['logo' => $this->png(), 'senha_atual' => 'errada'])->assertSessionHasErrors('senha_atual');
+        $this->assertNull($u->empresa->fresh()->logo_path);
+
+        $this->actingAs($u)->post('/configuracoes/empresa', ['logo' => $this->png(), 'senha_atual' => 'password'])->assertSessionHasNoErrors();
+        $this->assertNotNull($u->empresa->fresh()->logo_path);
     }
 }

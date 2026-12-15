@@ -22,6 +22,8 @@
                 @include('layouts._icone', ['nome' => 'olho', 'tamanho' => 18])
             </button>
         </div>
+        <p class="esqueci"><a href="#" data-modal="ajuda-acesso">Esqueceu a senha?</a></p>
         <button type="submit" class="entrar"><span>Entrar no sistema</span>@include('layouts._icone', ['nome' => 'chevron', 'tamanho' => 18])</button>
     </form>
+    @include('auth._ajuda-acesso')
 @endsection
