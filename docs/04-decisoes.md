@@ -87,3 +87,12 @@ Formato: data, decisão, motivo, status. Atualizar ao fim de cada conversa.
 | SGSI | Escopo, análise de riscos, Declaração de Aplicabilidade, políticas, auditoria interna, análise crítica |
 
 Nota: certificação ISO só é concedida por organismo certificador acreditado. O sistema apoia a conformidade; não a garante por si só.
+
+## D44 - Telas de visitante, 2FA dentro do painel e confirmação de senha antes do formulário
+
+- Login, desafio de 2FA e convite usam o mesmo quadro: barra escura com faixa laranja, cartão central e rodapé "acesso restrito, auditoria ativa". O botão de olho mostra a senha (`public/js/visitante.js`, sem JS inline).
+- Não há "Manter sessão ativa" nem "Esqueceu a senha?": o primeiro cria um login longo fora do 2FA e o segundo só existe quando houver SMTP. O "dispositivo confiável" cobre a conveniência sem enfraquecer a sessão.
+- A tela de ativação do 2FA e a de confirmação de senha ficam dentro do painel (mesmo topo e menus).
+- Páginas que alteram configurações (dados da empresa, segmentos) pedem a confirmação de senha ao abrir a página (GET), não só no envio. Se a confirmação vence no envio, o Laravel volta à página e o arquivo enviado se perde sem aviso (era o "logo não aparece").
+- Links sem sublinhado; links ao lado de botões ganham espaço à esquerda.
+

@@ -310,4 +310,15 @@ class PainelPerfilTest extends TestCase
         $leitor = $this->usuario('Leitor', $dono->empresa);
         $this->como($leitor)->get('/painel')->assertDontSee('class="selo"', false);
     }
+
+    public function test_configuracoes_pedem_a_senha_antes_do_formulario_e_nao_depois_do_envio(): void
+    {
+        $u = $this->usuario();
+
+        // Sem confirmacao recente, a propria pagina (GET) leva a confirmar a senha. Assim o envio
+        // do arquivo nunca cai no desvio da confirmacao e se perde (o logo "nao aparecia").
+        $this->actingAs($u)->get('/configuracoes/empresa')->assertRedirect(route('password.confirm'));
+        $this->actingAs($u)->get('/configuracoes/segmentos')->assertRedirect(route('password.confirm'));
+        $this->como($u)->get('/configuracoes/empresa')->assertOk();
+    }
 }

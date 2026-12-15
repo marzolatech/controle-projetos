@@ -225,3 +225,52 @@ a { color: #c4530a; }
   .barras-tipo .linha-barra { grid-template-columns: 6.5rem 1fr 2rem; }
   .situacao { font-size: .75rem; padding: .2rem .5rem; }
 }
+
+/* ---- Ajustes: links sem sublinhado e espacamentos ---- */
+a, a:hover, a:focus-visible { text-decoration: none; }
+.conteudo p a, .conteudo td a, .conteudo li a { font-weight: 600; }
+/* Link ao lado de botao: afasta para nao encostar */
+button + a, .botao + a, a + button, a + .botao, a + form, form + a, button + .botao, .botao + button { margin-left: 1rem; }
+td > a + a, td > a + form, td > form + a { margin-left: .8rem; }
+td > form { display: inline-block; vertical-align: middle; }
+/* Botao de enviar nao encosta no cartao seguinte */
+form.formulario { margin-bottom: 1.5rem; }
+form.formulario + .painel-card, form + .painel-card { margin-top: 1.5rem; }
+.painel-card table + form { margin-top: 1rem; }
+.painel-card table + form button { margin-top: 0; }
+.painel-card p:last-child { margin-bottom: 0; }
+
+/* ---- Telas de visitante (login, 2FA, convite): barra escura + cartao central ---- */
+body.visitante { display: flex; flex-direction: column; place-items: unset; min-height: 100vh; background: #e9edf1; color: var(--texto); }
+.barra-visitante { border-bottom: 3px solid var(--laranja); justify-content: space-between; }
+.barra-visitante .marca svg { color: var(--laranja); }
+.barra-visitante .estado { margin-left: 0; }
+.cartao-visitante { width: min(26rem, 92vw); margin: auto; padding: 2rem 2rem 1.5rem; box-sizing: border-box; background: #fff; border-radius: .7rem; box-shadow: 0 6px 24px rgba(28,32,38,.14); }
+.cartao-visitante.largo { width: min(34rem, 92vw); }
+.visitante-cabeca { text-align: center; margin-bottom: 1.4rem; }
+.visitante-icone { display: inline-flex; color: var(--laranja); }
+.visitante-cabeca h1 { margin: .5rem 0 0; font-size: 1.35rem; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; }
+.visitante-sub { margin: .15rem 0 0; color: var(--laranja); font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; }
+.cartao-visitante label { margin: 1.1rem 0 .35rem; font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; }
+.cartao-visitante label.opcao { text-transform: none; font-size: .9rem; font-weight: 400; letter-spacing: 0; }
+.cartao-visitante input { background: #fff; }
+.cartao-visitante input:focus { outline: 2px solid var(--laranja); outline-offset: 0; border-color: var(--laranja); }
+.campo { position: relative; display: flex; align-items: center; }
+.campo > .icone { position: absolute; left: .75rem; color: #7b8591; pointer-events: none; }
+.campo input { padding: .7rem .8rem .7rem 2.5rem; }
+.campo input[type=password], .campo input[name=password] { padding-right: 2.8rem; }
+.campo .olho { position: absolute; right: .3rem; margin: 0; padding: .4rem; background: transparent; color: #7b8591; border: 0; border-radius: .4rem; display: inline-flex; }
+.campo .olho:hover { background: #eef1f5; color: var(--texto); }
+.cartao-visitante form > button[type=submit] { width: 100%; margin-top: 1.5rem; padding: .85rem 1rem; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; display: flex; align-items: center; justify-content: center; position: relative; }
+.cartao-visitante form > button.entrar .icone { position: absolute; right: 1rem; }
+.visitante-rodape { margin-top: 1.6rem; padding-top: 1rem; border-top: 1px solid var(--borda); text-align: center; display: flex; flex-direction: column; gap: .2rem; font-size: .72rem; color: var(--suave); }
+.visitante-rodape strong { font-weight: 600; text-transform: uppercase; letter-spacing: .02em; }
+@media (max-width: 599px) {
+  .barra-visitante .marca-sistema { display: none; }
+  .barra-visitante .relogio { display: none; }
+  .cartao-visitante { margin: 1.5rem auto; padding: 1.5rem 1.2rem 1.2rem; }
+}
+@media (max-width: 599px) {
+  .barra-visitante .marca-nome { max-width: none; overflow: visible; font-size: 1rem; }
+  .barra-visitante .situacao { white-space: nowrap; font-size: .68rem; padding: .2rem .45rem; }
+}

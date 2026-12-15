@@ -50,6 +50,25 @@ class AutenticacaoTest extends TestCase
             ->assertSee('dois-fatores.js');
     }
 
+    public function test_tela_de_ativacao_do_2fa_fica_dentro_do_painel(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get(route('seguranca.2fa'))
+            ->assertOk()
+            ->assertSee('class="barra-topo"', false)
+            ->assertSee('id="menu-lateral"', false)
+            ->assertSee('action="'.route('logout').'"', false);
+    }
+
+    public function test_tela_de_login_tem_barra_escura_e_botao_de_ver_senha(): void
+    {
+        $this->get('/login')->assertOk()
+            ->assertSee('Acesso ao sistema')
+            ->assertSee('data-alternar-senha="password"', false)
+            ->assertSee('Entrar no sistema')
+            ->assertDontSee('style=', false);
+    }
+
     public function test_usuario_com_2fa_acessa_o_painel(): void
     {
         $this->actingAs($this->usuarioComDoisFatores())->get('/painel')->assertOk();
