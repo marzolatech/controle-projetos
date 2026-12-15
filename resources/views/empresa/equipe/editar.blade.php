@@ -1,4 +1,4 @@
-@extends('layouts.base')
+@extends('layouts.app')
 @section('titulo', 'Cargo e permissões: '.$alvo->name)
 @section('classe', 'largo')
 @section('conteudo')

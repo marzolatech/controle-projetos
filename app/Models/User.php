@@ -20,6 +20,25 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
+    protected static function booted(): void
+    {
+        // Trocou a senha, mudou o 2FA ou desativou a conta: nenhum dispositivo continua confiavel.
+        static::updated(function (User $usuario) {
+            if ($usuario->wasChanged(['password', 'two_factor_secret']) || ($usuario->wasChanged('ativo') && ! $usuario->ativo)) {
+                DispositivoConfiavel::revogarTodos($usuario);
+            }
+        });
+    }
+
+    /** Iniciais para o avatar quando nao ha foto. */
+    public function iniciais(): string
+    {
+        $partes = preg_split('/\s+/u', trim($this->name)) ?: [];
+        $letras = mb_substr($partes[0] ?? '?', 0, 1).(count($partes) > 1 ? mb_substr(end($partes), 0, 1) : '');
+
+        return mb_strtoupper($letras);
+    }
+
     public function empresa(): BelongsTo
     {
         return $this->belongsTo(Empresa::class);
@@ -98,6 +117,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_admin' => 'boolean',
             'ativo' => 'boolean',
+            'data_nascimento' => 'date',
             'permissoes_ajustes' => 'array',
         ];
     }
