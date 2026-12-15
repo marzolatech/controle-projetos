@@ -39,6 +39,18 @@
                         @csrf @method('PATCH')
                         <button type="submit" class="secundario">{{ $usuario->ativo ? 'Desativar' : 'Ativar' }}</button>
                     </form>
+                    @if (config('seguranca.email_ativo') && $usuario->ativo)
+                            <form method="POST" action="{{ route('admin.usuarios.reenviar', $usuario) }}" class="linha">
+                                @csrf
+                                <button type="submit" class="secundario" title="Envia ao e-mail do usuário um link para definir nova senha">Reenviar acesso</button>
+                            </form>
+                            <form method="POST" action="{{ route('admin.usuarios.reenviar', $usuario) }}" class="linha">
+                                @csrf
+                                <input type="hidden" name="redefinir_2fa" value="1">
+                                <button type="submit" class="secundario" title="Link para nova senha; ao usá-lo, o autenticador atual é removido">Perdeu o autenticador</button>
+                            </form>
+                    @endif
+
                 </td>
             </tr>
         @empty
@@ -83,7 +95,7 @@
                     <option value="{{ $cargo->id }}" @selected(old('cargo_id', $usuarios->isEmpty() ? $cargos->firstWhere('administrador', true)?->id : $cargos->firstWhere('nome', 'Leitor')?->id) == $cargo->id)>{{ $cargo->nome }}</option>
                 @endforeach
             </select>
-            <button type="submit">Gerar link de convite</button>
+            <button type="submit">{{ config('seguranca.email_ativo') ? 'Enviar convite por e-mail' : 'Gerar link de convite' }}</button>
         </form>
     @elseif ($empresa->ativa)
         <p>Limite de usuários atingido (contando convites pendentes).</p>

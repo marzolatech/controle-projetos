@@ -12,6 +12,13 @@ return [
      */
     'dispositivo_confiavel_dias' => (int) env('DISPOSITIVO_CONFIAVEL_DIAS', 30),
 
+    /*
+     * E-mail de convite e de recuperacao de acesso. Desligado, o convite mostra o link uma vez
+     * na tela (como antes) e a recuperacao por e-mail nao e oferecida. Ligue so depois de
+     * configurar MAIL_* no .env do servidor.
+     */
+    'email_ativo' => (bool) env('EMAIL_ATIVO', false),
+
     // Dispositivos confiaveis por usuario; ao passar disso, o mais antigo sai.
     'dispositivos_por_usuario' => 5,
 ];

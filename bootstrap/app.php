@@ -3,6 +3,7 @@
 use App\Http\Middleware\ContaAtiva;
 use App\Http\Middleware\ExigirAdmin;
 use App\Http\Middleware\ExigirDoisFatores;
+use App\Http\Middleware\LimitarRecuperacaoDeSenha;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -18,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
             SecurityHeaders::class,
+            LimitarRecuperacaoDeSenha::class,
         ]);
         $middleware->alias([
             '2fa' => ExigirDoisFatores::class,

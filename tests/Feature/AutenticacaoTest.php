@@ -69,7 +69,7 @@ class AutenticacaoTest extends TestCase
             ->assertSee('name="code"', false)
             ->assertDontSee('recovery_code', false)
             ->assertSee('id="ajuda-acesso"', false)
-            ->assertSee('administrador do sistema');
+            ->assertSee('administrador da sua empresa');
     }
 
     public function test_login_tem_esqueci_a_senha_em_janela_modal(): void

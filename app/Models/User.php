@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Notifications\RedefinirSenhaNotification;
 use App\Support\Permissoes;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -28,6 +29,20 @@ class User extends Authenticatable
                 DispositivoConfiavel::revogarTodos($usuario);
             }
         });
+    }
+
+    /** Link de redefinicao por e-mail (esqueci a senha). Conta inativa nao recebe nada. */
+    public function sendPasswordResetNotification($token): void
+    {
+        if (! config('seguranca.email_ativo') || ! $this->podeAcessar()) {
+            return;
+        }
+
+        try {
+            $this->notify(new RedefinirSenhaNotification($token));
+        } catch (\Throwable $e) {
+            report($e); // a tela responde igual, tenha o envio funcionado ou nao
+        }
     }
 
     /** Iniciais para o avatar quando nao ha foto. */
@@ -117,6 +132,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_admin' => 'boolean',
             'ativo' => 'boolean',
+            'redefinir_2fa_pendente' => 'boolean',
             'data_nascimento' => 'date',
             'permissoes_ajustes' => 'array',
         ];

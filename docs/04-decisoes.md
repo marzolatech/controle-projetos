@@ -102,3 +102,11 @@ Nota: certificação ISO só é concedida por organismo certificador acreditado.
 - O desafio de 2FA só mostra o campo do código do aplicativo. "Esqueceu a senha?" e "Perdeu o acesso ao autenticador?" abrem uma janela modal: a redefinição é feita pelo administrador do sistema. O backend (Fortify) ainda aceita código de recuperação se o campo for enviado por fora da tela; falta decidir se isso será desligado e criar o fluxo de redefinição pelo administrador.
 - Ícone de ajuda ao lado do sino abre janela com os informativos (conteúdo a publicar).
 
+## D46 - Recuperação de acesso por e-mail (esqueci a senha e reenvio pelo administrador)
+
+- O e-mail só é usado com `EMAIL_ATIVO=true` e `MAIL_*` no `.env` do servidor. Desligado, tudo funciona como antes (convite mostra o link uma vez, "Esqueceu a senha?" abre a janela de ajuda).
+- Esqueci a senha: link de uso único, 60 minutos, token guardado só como hash (broker do Laravel), resposta igual exista o e-mail ou não, limite de 6 pedidos por 10 minutos por endereço, conta ou empresa inativa não recebe. Ao definir a nova senha: sessões abertas e dispositivos confiáveis caem, a auditoria registra e a pessoa recebe e-mail de aviso. O 2FA continua obrigatório (e-mail invadido sozinho não dá acesso).
+- Perdeu o autenticador: códigos de recuperação (autoatendimento) ou o administrador usa "Perdeu o autenticador" na equipe. O autenticador só é removido quando a própria pessoa usa o link e define a nova senha (`redefinir_2fa_pendente`); até lá o atual segue valendo, para não deixar a conta sem 2FA.
+- O administrador nunca vê nem define senha: o link vai para o e-mail da pessoa. Administrador da empresa age sobre a própria empresa (não sobre si mesmo; não administradores não agem sobre administradores); o administrador do sistema age sobre usuários de empresas (para o caso do administrador da empresa), com confirmação da identidade fora do sistema. Até 3 reenvios por usuário a cada 10 minutos. Tudo na auditoria.
+- Com o e-mail ligado, o convite vai por e-mail e o link deixa de aparecer na tela (o administrador não pode aceitar o convite no lugar da pessoa).
+

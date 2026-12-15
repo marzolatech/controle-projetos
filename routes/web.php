@@ -45,6 +45,7 @@ Route::middleware(['auth', 'conta-ativa', '2fa'])->group(function () {
         Route::post('empresas/{empresa}/convites', [ConviteController::class, 'store'])->name('convites.store');
         Route::delete('convites/{convite}', [ConviteController::class, 'destroy'])->name('convites.destroy');
         Route::patch('usuarios/{usuario}/ativo', [UsuarioController::class, 'alternarAtivo'])->name('usuarios.ativo');
+        Route::post('usuarios/{usuario}/reenviar-acesso', [UsuarioController::class, 'reenviarAcesso'])->middleware('password.confirm')->name('usuarios.reenviar');
     });
 
     // Projetos
@@ -89,6 +90,7 @@ Route::middleware(['auth', 'conta-ativa', '2fa'])->group(function () {
             Route::get('usuarios/{usuario}/editar', [EquipeController::class, 'editar'])->middleware('password.confirm')->name('usuarios.editar');
             Route::put('usuarios/{usuario}', [EquipeController::class, 'atualizar'])->middleware('password.confirm')->name('usuarios.atualizar');
             Route::patch('usuarios/{usuario}/ativo', [EquipeController::class, 'alternarAtivo'])->name('usuarios.ativo');
+            Route::post('usuarios/{usuario}/reenviar-acesso', [EquipeController::class, 'reenviarAcesso'])->middleware('password.confirm')->name('usuarios.reenviar');
 
             Route::get('cargos/novo', [CargoController::class, 'create'])->middleware('password.confirm')->name('cargos.create');
             Route::post('cargos', [CargoController::class, 'store'])->middleware('password.confirm')->name('cargos.store');

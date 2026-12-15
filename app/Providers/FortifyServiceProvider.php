@@ -7,6 +7,8 @@ use App\Actions\Fortify\DesafioDoisFatoresComConfianca;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
+use App\Http\Responses\RecuperacaoSenhaResposta;
+use App\Http\Responses\SenhaRedefinidaResposta;
 use App\Models\Auditoria;
 use App\Models\DispositivoConfiavel;
 use App\Models\User;
@@ -16,6 +18,10 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
+use Laravel\Fortify\Contracts\FailedPasswordResetResponse;
+use Laravel\Fortify\Contracts\PasswordResetResponse;
+use Laravel\Fortify\Contracts\SuccessfulPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Events\RecoveryCodeReplaced;
 use Laravel\Fortify\Events\ValidTwoFactorAuthenticationCodeProvided;
 use Laravel\Fortify\Fortify;
@@ -28,7 +34,10 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(FailedPasswordResetLinkRequestResponse::class, RecuperacaoSenhaResposta::class);
+        $this->app->bind(SuccessfulPasswordResetLinkRequestResponse::class, RecuperacaoSenhaResposta::class);
+        $this->app->bind(FailedPasswordResetResponse::class, SenhaRedefinidaResposta::class);
+        $this->app->bind(PasswordResetResponse::class, SenhaRedefinidaResposta::class);
     }
 
     /**
@@ -74,6 +83,8 @@ class FortifyServiceProvider extends ServiceProvider
 
         Fortify::loginView(fn () => view('auth.login'));
         Fortify::twoFactorChallengeView(fn () => view('auth.two-factor-challenge'));
+        Fortify::requestPasswordResetLinkView(fn () => view('auth.forgot-password'));
+        Fortify::resetPasswordView(fn (Request $request) => view('auth.reset-password', ['token' => $request->route('token'), 'email' => $request->query('email')]));
         Fortify::confirmPasswordView(fn () => view('auth.confirm-password'));
 
         RateLimiter::for('login', function (Request $request) {
