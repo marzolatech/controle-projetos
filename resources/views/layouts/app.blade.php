@@ -41,6 +41,9 @@
             @include('layouts._icone', ['nome' => 'sino'])
             @if ($pendentesLiberacao)<span class="selo">{{ $pendentesLiberacao }}</span>@endif
         </a>
+        <button type="button" class="botao-topo" data-modal="ajuda" title="Ajuda" aria-label="Ajuda">
+            @include('layouts._icone', ['nome' => 'ajuda'])
+        </button>
         <details class="conta">
             <summary class="botao-topo" title="{{ $usuario->name }}" aria-label="Conta de {{ $usuario->name }}">
                 @include('layouts._avatar', ['usuario' => $usuario])
@@ -116,6 +119,10 @@
     </ul>
 </nav>
 
+<x-modal id="ajuda" titulo="Ajuda">
+    <p>Aqui ficarão os informativos sobre o funcionamento do sistema: como cadastrar projetos e itens, criar e liberar revisões, e como usar os recursos de segurança.</p>
+    <p class="vazio">O conteúdo será publicado quando o sistema estiver completo.</p>
+</x-modal>
 @stack('modais')
 @stack('scripts')
 </body>

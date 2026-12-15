@@ -15,6 +15,7 @@
     @case('itens') <path d="M12 3 3 8l9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/> @break
     @case('empresa') <path d="M4 20V6l8-3 8 3v14M9 20v-5h6v5M8 9h2M14 9h2M8 12h2M14 12h2"/> @break
     @case('equipe') <circle cx="9" cy="8" r="3"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/> @break
+    @case('ajuda') <circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.9M12 17h.01"/> @break
     @case('cadeado') <rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/> @break
     @case('olho') <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/> @break
     @case('engrenagem-pulso') <circle cx="12" cy="12" r="8.2" stroke-dasharray="3.2 1.9"/><circle cx="12" cy="12" r="6.4"/><path d="M8 12.2h2l1.1-2.6 1.9 5 1.1-2.4H16"/> @break

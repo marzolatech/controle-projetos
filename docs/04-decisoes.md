@@ -96,3 +96,9 @@ Nota: certificação ISO só é concedida por organismo certificador acreditado.
 - Páginas que alteram configurações (dados da empresa, segmentos) pedem a confirmação de senha ao abrir a página (GET), não só no envio. Se a confirmação vence no envio, o Laravel volta à página e o arquivo enviado se perde sem aviso (era o "logo não aparece").
 - Links sem sublinhado; links ao lado de botões ganham espaço à esquerda.
 
+## D45 - Senha só ao salvar, sem código de recuperação no login e ajuda
+
+- Dados da empresa e Segmentos normativos abrem sem senha. Ao salvar, a senha atual é pedida no próprio formulário (campo `senha_atual`, regra `current_password`, limite de 10 tentativas por minuto). Isso substitui a confirmação por redirecionamento (D44), que descartava o arquivo enviado. Cargos e usuários continuam com `password.confirm` na abertura.
+- O desafio de 2FA só mostra o campo do código do aplicativo. "Esqueceu a senha?" e "Perdeu o acesso ao autenticador?" abrem uma janela modal: a redefinição é feita pelo administrador do sistema. O backend (Fortify) ainda aceita código de recuperação se o campo for enviado por fora da tela; falta decidir se isso será desligado e criar o fluxo de redefinição pelo administrador.
+- Ícone de ajuda ao lado do sino abre janela com os informativos (conteúdo a publicar).
+

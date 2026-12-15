@@ -17,6 +17,8 @@
             @if ($empresa->logo_path)
                 <label class="opcao"><input type="checkbox" name="remover_logo" value="1"> Remover o logo atual</label>
             @endif
+            <label for="senha_atual">Sua senha (para confirmar a alteração)</label>
+            <input id="senha_atual" name="senha_atual" type="password" autocomplete="current-password" required>
             <button type="submit">Salvar logo</button>
         </form>
     @endcan

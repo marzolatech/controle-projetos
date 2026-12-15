@@ -9,11 +9,12 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <script src="{{ asset('js/relogio.js') }}" defer></script>
     <script src="{{ asset('js/visitante.js') }}" defer></script>
+    <script src="{{ asset('js/modais.js') }}" defer></script>
 </head>
 <body class="visitante">
 <header class="barra-topo barra-visitante">
     <span class="marca">
-        @include('layouts._icone', ['nome' => 'engrenagem-pulso', 'tamanho' => 28])
+        <img class="marca-logo" src="{{ asset('img/logo-claro.png') }}" alt="" width="32" height="32">
         <span class="marca-nome">Marzola Tech</span>
         <span class="marca-sistema">Sistema de Engenharia</span>
     </span>
@@ -24,9 +25,9 @@
 </header>
 <main class="cartao-visitante @yield('classe')">
     <div class="visitante-cabeca">
-        <span class="visitante-icone">@include('layouts._icone', ['nome' => 'engrenagem-pulso', 'tamanho' => 44])</span>
+        <img class="visitante-icone" src="{{ asset('img/logo-laranja.png') }}" alt="" width="64" height="65">
         <h1>@yield('titulo')</h1>
-        <p class="visitante-sub">Sistema de Engenharia</p>
+        <p class="visitante-sub">Gestão de Engenharia</p>
     </div>
     @yield('conteudo')
     <footer class="visitante-rodape">
@@ -34,6 +35,7 @@
         <span>Acesso restrito a usuários autorizados. Registro de auditoria ativo.</span>
     </footer>
 </main>
+@stack('modais')
 @stack('scripts')
 </body>
 </html>
