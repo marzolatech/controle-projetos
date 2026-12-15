@@ -101,9 +101,9 @@ Route::middleware(['auth', 'conta-ativa', '2fa'])->group(function () {
     });
 
     Route::prefix('configuracoes')->name('configuracoes.')->group(function () {
-        Route::get('empresa', [DadosEmpresaController::class, 'edit'])->middleware('can:configuracoes.ver')->name('empresa.edit');
+        Route::get('empresa', [DadosEmpresaController::class, 'edit'])->middleware(['can:configuracoes.ver', 'password.confirm'])->name('empresa.edit');
         Route::post('empresa', [DadosEmpresaController::class, 'update'])->middleware(['can:configuracoes.alterar', 'password.confirm'])->name('empresa.update');
-        Route::get('segmentos', [SegmentoController::class, 'index'])->middleware('can:configuracoes.ver')->name('segmentos.index');
+        Route::get('segmentos', [SegmentoController::class, 'index'])->middleware(['can:configuracoes.ver', 'password.confirm'])->name('segmentos.index');
         Route::put('segmentos/{segmento}', [SegmentoController::class, 'update'])->middleware(['can:configuracoes.alterar', 'password.confirm'])->name('segmentos.update');
     });
 });

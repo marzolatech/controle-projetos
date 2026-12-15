@@ -1,6 +1,7 @@
-@extends('layouts.base')
+@extends('layouts.app')
 @section('titulo', 'Confirme sua senha')
 @section('conteudo')
+<section class="painel-card formulario">
     @if ($errors->any())
         <p class="erro" role="alert">{{ $errors->first() }}</p>
     @endif
@@ -10,4 +11,5 @@
         <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
         <button type="submit">Confirmar</button>
     </form>
+</section>
 @endsection
