@@ -166,6 +166,7 @@ return [
         // Features::registration(),
         // Recuperacao de senha desativada ate o e-mail (SMTP) ser configurado.
         // Features::emailVerification(),
+        Features::resetPasswords(),
         Features::updateProfileInformation(),
         Features::updatePasswords(),
         Features::twoFactorAuthentication([

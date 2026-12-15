@@ -22,7 +22,11 @@
                 @include('layouts._icone', ['nome' => 'olho', 'tamanho' => 18])
             </button>
         </div>
-        <p class="esqueci"><a href="#" data-modal="ajuda-acesso">Esqueceu a senha?</a></p>
+        @if (config('seguranca.email_ativo'))
+            <p class="esqueci"><a href="{{ route('password.request') }}">Esqueceu a senha?</a></p>
+        @else
+            <p class="esqueci"><a href="#" data-modal="ajuda-acesso">Esqueceu a senha?</a></p>
+        @endif
         <button type="submit" class="entrar"><span>Entrar no sistema</span>@include('layouts._icone', ['nome' => 'chevron', 'tamanho' => 18])</button>
     </form>
     @include('auth._ajuda-acesso')

@@ -7,6 +7,7 @@ use App\Models\Auditoria;
 use App\Models\Cargo;
 use App\Models\Convite;
 use App\Models\User;
+use App\Services\AcessoService;
 use App\Services\ConviteService;
 use App\Support\Permissoes;
 use Illuminate\Http\RedirectResponse;
@@ -44,7 +45,11 @@ class EquipeController extends Controller
             return back()->withErrors(['cargo_id' => 'Você não pode convidar para um cargo com permissões que você não tem.'])->withInput();
         }
 
-        [, $token] = ConviteService::criar($ator->empresa, $dados['nome'], $dados['email'], (int) $dados['cargo_id'], $ator);
+        [$convite, $token] = ConviteService::criar($ator->empresa, $dados['nome'], $dados['email'], (int) $dados['cargo_id'], $ator);
+
+        if (AcessoService::enviarConvite($convite, $token)) {
+            return redirect()->route('equipe.index')->with('status', 'Convite enviado para '.$convite->email.'.');
+        }
 
         return redirect()->route('equipe.index')
             ->with('link_convite', route('convite.mostrar', $token))
@@ -158,6 +163,17 @@ class EquipeController extends Controller
         Auditoria::registrar($alvo->ativo ? 'usuario_ativado' : 'usuario_desativado', $alvo);
 
         return back()->with('status', $alvo->ativo ? 'Usuário ativado.' : 'Usuário desativado.');
+    }
+
+    public function reenviarAcesso(Request $request, int $usuario): RedirectResponse
+    {
+        $ator = $request->user();
+        $alvo = $this->alvo($request, $usuario);
+        abort_if($this->protegidoContra($ator, $alvo), 403);
+
+        AcessoService::reenviar($alvo, $ator, $request->boolean('redefinir_2fa'));
+
+        return back()->with('status', 'Enviamos o link para '.$alvo->email.'. Ele vale por '.(int) config('auth.passwords.users.expire').' minutos.');
     }
 
     private function alvo(Request $request, int $id): User
