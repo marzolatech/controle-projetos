@@ -170,4 +170,9 @@ class AutenticacaoTest extends TestCase
 
         $this->assertDatabaseCount('users', 1);
     }
+
+    public function test_css_e_js_levam_a_versao_do_arquivo_para_nao_usar_copia_antiga(): void
+    {
+        $this->get('/login')->assertOk()->assertSee('css/app.css?v=', false)->assertSee('js/senha-olho.js?v=', false);
+    }
 }

@@ -37,5 +37,5 @@
     </section>
 @endsection
 @push('scripts')
-    <script src="{{ asset('js/dois-fatores.js') }}"></script>
+    <script src="{{ \App\Support\Assets::url('js/dois-fatores.js') }}"></script>
 @endpush

@@ -6,11 +6,11 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
     <title>@yield('titulo') - Marzola Tech</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-    <script src="{{ asset('js/menu.js') }}" defer></script>
-    <script src="{{ asset('js/modais.js') }}" defer></script>
-    <script src="{{ asset('js/relogio.js') }}" defer></script>
-    <script src="{{ asset('js/senha-olho.js') }}" defer></script>
+    <link rel="stylesheet" href="{{ \App\Support\Assets::url('css/app.css') }}">
+    <script src="{{ \App\Support\Assets::url('js/menu.js') }}" defer></script>
+    <script src="{{ \App\Support\Assets::url('js/modais.js') }}" defer></script>
+    <script src="{{ \App\Support\Assets::url('js/relogio.js') }}" defer></script>
+    <script src="{{ \App\Support\Assets::url('js/senha-olho.js') }}" defer></script>
 </head>
 @php($usuario = auth()->user())
 <body class="com-painel">
