@@ -286,3 +286,7 @@ body.visitante { display: flex; flex-direction: column; place-items: unset; min-
 .campo-senha .olho { position: absolute; right: .3rem; top: 50%; transform: translateY(-50%); margin: 0; padding: .4rem; background: transparent; color: #7b8591; border: 0; border-radius: .4rem; display: inline-flex; }
 .campo-senha .olho:hover { background: #eef1f5; color: var(--texto); }
 .campo input[type=text][name=password], .campo input[type=text][name=password_confirmation] { padding-right: 2.8rem; }
+
+/* Campos de formulario nao se esticam pela tela inteira */
+.conteudo form:not(.linha) :is(input:not([type=checkbox]):not([type=radio]), select, textarea),
+.conteudo form:not(.linha) .campo-senha { max-width: 34rem; }
