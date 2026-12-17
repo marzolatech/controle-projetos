@@ -8,6 +8,7 @@ use App\Models\Projeto;
 use App\Models\ProjetoPortao;
 use App\Models\User;
 use App\Services\Sequencias;
+use App\Services\VinculosProjeto;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -48,8 +49,12 @@ class ProjetoController extends Controller
     public function show(Projeto $projeto): View
     {
         return view('projetos.show', [
-            'projeto' => $projeto->load('responsavel', 'itens.revisoes', 'portoes.decididoPor'),
+            'projeto' => $projeto->load('responsavel', 'itens.revisoes', 'portoes.decididoPor', 'vinculos.subprojeto', 'vinculadoA.projeto'),
             'disponiveis' => Item::whereNotIn('id', $projeto->itens()->pluck('itens.id'))->orderBy('codigo')->get(),
+            'candidatos' => Projeto::where('id', '!=', $projeto->id)
+                ->whereNotIn('id', $projeto->vinculos()->pluck('subprojeto_id'))
+                ->orderBy('codigo')->get(),
+            'pendenciasDoPortao' => VinculosProjeto::pendencias($projeto, $projeto->fase_atual + 1),
             'modo' => $projeto->empresa->modoDoSegmento('projeto_desenvolvimento'),
         ]);
     }
@@ -93,6 +98,18 @@ class ProjetoController extends Controller
             return back()->withErrors(['parecer' => 'Registre o parecer do portão (mínimo de 10 caracteres).'])->withInput();
         }
 
+        // Subprojetos exigidos: obrigatorio bloqueia; aviso deixa seguir com justificativa; desligado ignora.
+        if ($avanca && $modo !== 'desligado' && ($pendencias = VinculosProjeto::pendencias($projeto, $para))) {
+            $lista = implode('; ', $pendencias);
+            if ($modo === 'obrigatorio') {
+                return back()->withErrors(['portao' => 'Portão bloqueado por subprojetos: '.$lista.'.']);
+            }
+            if (mb_strlen($parecer) < 10) {
+                return back()->withErrors(['parecer' => 'Há subprojetos pendentes ('.$lista.'). Para avançar mesmo assim, registre a justificativa no parecer (mínimo de 10 caracteres).'])->withInput();
+            }
+            $parecer = '[Avançou com subprojetos pendentes: '.$lista.'] '.$parecer;
+        }
+
         $portao = new ProjetoPortao([]);
         $portao->empresa_id = $projeto->empresa_id;
         $portao->projeto_id = $projeto->id;
@@ -120,11 +137,47 @@ class ProjetoController extends Controller
 
     public function vincularItem(Request $request, Projeto $projeto): RedirectResponse
     {
-        $item = Item::findOrFail((int) $request->validate(['item_id' => ['required', 'integer']])['item_id']);
-        $projeto->itens()->syncWithoutDetaching([$item->id]);
-        Auditoria::registrar('projeto_item_vinculado', $projeto, ['codigo' => $projeto->codigo, 'item' => $item->codigo]);
+        $dados = $request->validate(['item_id' => ['required', 'integer'], 'entregavel' => ['nullable', 'boolean']]);
+        $item = Item::findOrFail((int) $dados['item_id']);
+        $entregavel = (bool) ($dados['entregavel'] ?? false);
+        $projeto->itens()->syncWithoutDetaching([$item->id => ['entregavel' => $entregavel]]);
+        Auditoria::registrar('projeto_item_vinculado', $projeto, ['codigo' => $projeto->codigo, 'item' => $item->codigo, 'entregavel' => $entregavel]);
 
         return back()->with('status', 'Item vinculado ao projeto.');
+    }
+
+    public function entregavel(Request $request, Projeto $projeto, Item $item): RedirectResponse
+    {
+        $entregavel = $request->boolean('entregavel');
+        abort_unless($projeto->itens()->whereKey($item->id)->exists(), 404);
+
+        $projeto->itens()->updateExistingPivot($item->id, ['entregavel' => $entregavel]);
+        Auditoria::registrar('projeto_entregavel_alterado', $projeto, ['codigo' => $projeto->codigo, 'item' => $item->codigo, 'entregavel' => $entregavel]);
+
+        return back()->with('status', $entregavel ? 'Item marcado como entregável do projeto.' : 'Item deixou de ser entregável do projeto.');
+    }
+
+    public function vincularProjeto(Request $request, Projeto $projeto): RedirectResponse
+    {
+        $maxima = Projeto::FASE_MAXIMA;
+        $dados = $request->validate([
+            'subprojeto_id' => ['required', 'integer', Rule::exists('projetos', 'id')->where('empresa_id', $request->user()->empresa_id)],
+            'para_fase_pai' => ['required', 'integer', 'between:1,'.$maxima],
+            'fase_exigida' => ['required', 'integer', 'between:0,'.$maxima],
+        ]);
+
+        VinculosProjeto::vincular($projeto, Projeto::findOrFail((int) $dados['subprojeto_id']), (int) $dados['para_fase_pai'], (int) $dados['fase_exigida'], $request->user());
+
+        return back()->with('status', 'Subprojeto vinculado.');
+    }
+
+    public function desvincularProjeto(Projeto $projeto, Projeto $subprojeto): RedirectResponse
+    {
+        $removidos = $projeto->vinculos()->where('subprojeto_id', $subprojeto->id)->delete();
+        abort_if($removidos === 0, 404);
+        Auditoria::registrar('projeto_desvinculado', $projeto, ['projeto' => $projeto->codigo, 'subprojeto' => $subprojeto->codigo]);
+
+        return back()->with('status', 'Vínculo removido.');
     }
 
     public function desvincularItem(Projeto $projeto, Item $item): RedirectResponse

@@ -39,7 +39,7 @@ class Item extends Model
 
     public function projetos(): BelongsToMany
     {
-        return $this->belongsToMany(Projeto::class, 'projeto_itens', 'item_id', 'projeto_id')->withTimestamps();
+        return $this->belongsToMany(Projeto::class, 'projeto_itens', 'item_id', 'projeto_id')->withPivot('entregavel')->withTimestamps();
     }
 
     public function nomeDoTipo(): string

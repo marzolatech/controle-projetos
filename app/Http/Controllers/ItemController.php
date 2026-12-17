@@ -50,6 +50,7 @@ class ItemController extends Controller
             'perfis' => ['nullable', 'array'],
             'perfis.*' => [Rule::in(array_keys(config('perfis')))],
             'projeto' => ['nullable', 'integer'],
+            'entregavel' => ['nullable', 'boolean'],
         ], ['codigo.regex' => 'Use letras, números, ponto, hífen ou sublinhado (2 a 40 caracteres).']);
 
         $item = DB::transaction(function () use ($dados, $request, $empresaId) {
@@ -65,7 +66,7 @@ class ItemController extends Controller
             Auditoria::registrar('item_criado', $item, ['codigo' => $item->codigo, 'tipo' => $item->tipo]);
 
             if (! empty($dados['projeto']) && ($projeto = Projeto::find($dados['projeto']))) {
-                $projeto->itens()->syncWithoutDetaching([$item->id]);
+                $projeto->itens()->syncWithoutDetaching([$item->id => ['entregavel' => (bool) ($dados['entregavel'] ?? false)]]);
             }
 
             return $item;

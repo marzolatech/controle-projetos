@@ -11,7 +11,7 @@
         <p>Perfis: {{ collect($item->perfisValidos())->map(fn ($p) => config("perfis.$p.nome"))->implode(', ') }}</p>
     @endif
     @if ($item->projetos->isNotEmpty())
-        <p>Projetos: @foreach ($item->projetos as $projeto)<a href="{{ route('projetos.show', $projeto) }}">{{ $projeto->codigo }}</a>@if (! $loop->last), @endif @endforeach</p>
+        <p>Projetos: @foreach ($item->projetos as $projeto)<a href="{{ route('projetos.show', $projeto) }}">{{ $projeto->codigo }}</a>@if ($projeto->pivot->entregavel) (entregável)@endif @if (! $loop->last), @endif @endforeach</p>
     @endif
     @if ($item->observacoes)<p>{{ $item->observacoes }}</p>@endif
 
