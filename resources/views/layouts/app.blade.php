@@ -64,12 +64,19 @@
     </div>
 </header>
 
-<nav class="barra-abas" aria-label="Seções do sistema">
-    <ul class="abas">
-        @foreach ($navegacao['secoes'] as $secao)
-            <li><a href="{{ $secao['url'] }}" @class(['ativo' => $secao['ativo']]) @if ($secao['ativo']) aria-current="page" @endif>{{ $secao['rotulo'] }}</a></li>
-        @endforeach
-    </ul>
+@php($dentroDaSecao = ($navegacao['atual']['chave'] ?? 'visao') !== 'visao')
+<nav @class(['barra-abas', 'barra-secao' => $dentroDaSecao]) aria-label="Seções do sistema">
+    @if ($dentroDaSecao)
+        <a href="{{ route('painel') }}" class="voltar" title="Voltar à Visão Geral" aria-label="Voltar à Visão Geral">@include('layouts._icone', ['nome' => 'chevron'])</a>
+        <strong class="secao-atual" aria-current="page">{{ $navegacao['atual']['rotulo'] }}</strong>
+        <div class="opcoes-secao">@yield('barra-secao')</div>
+    @else
+        <ul class="abas">
+            @foreach ($navegacao['secoes'] as $secao)
+                <li><a href="{{ $secao['url'] }}" @class(['ativo' => $secao['ativo']]) @if ($secao['ativo']) aria-current="page" @endif>{{ $secao['rotulo'] }}</a></li>
+            @endforeach
+        </ul>
+    @endif
     <div class="estado">
         <span class="situacao"><i class="ponto"></i>Ambiente: {{ config('seguranca.ambiente') }}</span>
         <time id="relogio" class="relogio" datetime="{{ now()->timezone('America/Sao_Paulo')->toIso8601String() }}">{{ now()->timezone('America/Sao_Paulo')->format('d/m/Y, H:i') }}</time>
