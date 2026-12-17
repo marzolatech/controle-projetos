@@ -259,6 +259,20 @@ class PainelPerfilTest extends TestCase
             ->assertSee('Ambiente: Homologação');
     }
 
+    public function test_visao_geral_mostra_todas_as_abas_e_dentro_da_secao_so_voltar_e_nome(): void
+    {
+        $u = $this->usuario();
+
+        $this->como($u)->get('/painel')->assertOk()
+            ->assertSee('class="abas"', false)
+            ->assertDontSee('class="voltar"', false);
+
+        $this->como($u)->get(route('perfil.edit'))->assertOk()
+            ->assertDontSee('class="abas"', false)
+            ->assertSee('class="voltar"', false)
+            ->assertSee('<strong class="secao-atual" aria-current="page">Configurações</strong>', false);
+    }
+
     public function test_trilho_mostra_as_paginas_da_secao_atual(): void
     {
         $u = $this->usuario();
