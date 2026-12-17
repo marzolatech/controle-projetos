@@ -57,6 +57,9 @@ Route::middleware(['auth', 'conta-ativa', '2fa'])->group(function () {
         Route::get('{projeto}/editar', [ProjetoController::class, 'edit'])->middleware('can:projetos.editar')->name('edit');
         Route::put('{projeto}', [ProjetoController::class, 'update'])->middleware('can:projetos.editar')->name('update');
         Route::post('{projeto}/portao', [ProjetoController::class, 'portao'])->middleware('can:projetos.aprovar_fase')->name('portao');
+        Route::put('{projeto}/itens/{item}/entregavel', [ProjetoController::class, 'entregavel'])->middleware('can:projetos.editar')->name('itens.entregavel');
+        Route::post('{projeto}/vinculos', [ProjetoController::class, 'vincularProjeto'])->middleware('can:projetos.editar')->name('vinculos.criar');
+        Route::delete('{projeto}/vinculos/{subprojeto}', [ProjetoController::class, 'desvincularProjeto'])->middleware('can:projetos.editar')->name('vinculos.remover');
         Route::post('{projeto}/itens', [ProjetoController::class, 'vincularItem'])->middleware('can:projetos.editar')->name('itens.vincular');
         Route::delete('{projeto}/itens/{item}', [ProjetoController::class, 'desvincularItem'])->middleware('can:projetos.editar')->name('itens.desvincular');
     });

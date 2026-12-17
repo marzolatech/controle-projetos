@@ -112,3 +112,13 @@ Nota: certificação ISO só é concedida por organismo certificador acreditado.
 
 
 - Ajuste (D46): o limite da recuperação passou a 20 pedidos por 10 minutos por endereço, separado para "pedir link" e "definir senha", com mensagem na própria tela (o limite de 6 dava 429 em testes e prejudicaria uma empresa inteira atrás do mesmo endereço). Todo campo de senha ganha o botão de olho por `public/js/senha-olho.js`. O logo/nome do topo é link (painel quando logado, login quando visitante).
+
+## D47 - Navegação em duas camadas, entregável do projeto e subprojetos
+
+- Navegação: na Visão Geral aparecem todas as abas; dentro de uma seção a barra mostra o botão voltar e o nome da seção, com um espaço livre (`@yield('barra-secao')`) para as opções de cada seção.
+- Ciclo de vida (confirmado em 17/12): uma revisão vigente por item; só uma pessoa aprova; revisão aprovada é imutável e só muda por nova revisão. O projeto também passa por portões (fases 0 a 7).
+- **Entregável do projeto:** o vínculo projeto-item ganhou a marca "entregável". É o que liga o projeto da placa ao item "Placa PCB" e o projeto do molde ao item "Molde", que depois entram na estrutura (BOM) e nos roteiros de outros projetos por referência à revisão liberada, nunca por cópia.
+- **Subprojetos:** qualquer projeto pode exigir outros. O vínculo diz "para entrar na fase X, o subprojeto precisa estar pelo menos na fase Y". Um subprojeto pode servir a vários projetos; o sistema recusa vínculo consigo mesmo, duplicado ou que feche um ciclo (direto ou indireto). Os dois projetos precisam ser da mesma empresa.
+- Efeito no portão do pai, conforme o segmento "Projeto e desenvolvimento": **obrigatório** bloqueia; **aviso** deixa avançar só com justificativa no parecer (a exceção fica no histórico e na auditoria); **desligado** ignora. Devolver fase nunca é bloqueado.
+- Revisões novas de um item reutilizado não alteram os produtos que já o usam: cada produto decide quando migrar (pedido de mudança, etapa futura).
+- Pendente: Gantt com os subprojetos como linhas recolhíveis; aviso de "revisão nova disponível" nos produtos que usam um item.

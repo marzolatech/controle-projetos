@@ -5,6 +5,9 @@
         @if ($item->exists) @method('PUT') @endif
         @if (! $item->exists)
             <input type="hidden" name="projeto" value="{{ $projetoId }}">
+            @if ($projetoId)
+                <label class="opcao"><input type="checkbox" name="entregavel" value="1" @checked(old('entregavel'))> Este item é um entregável do projeto (fica disponível para outros projetos quando a revisão for liberada)</label>
+            @endif
             <label for="codigo">Código (deixe em branco para gerar automaticamente)</label>
             <input id="codigo" name="codigo" type="text" value="{{ old('codigo') }}" maxlength="40">
             <label for="tipo">Tipo</label>

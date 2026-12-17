@@ -30,7 +30,19 @@ class Projeto extends Model
 
     public function itens(): BelongsToMany
     {
-        return $this->belongsToMany(Item::class, 'projeto_itens', 'projeto_id', 'item_id')->withTimestamps();
+        return $this->belongsToMany(Item::class, 'projeto_itens', 'projeto_id', 'item_id')->withPivot('entregavel')->withTimestamps();
+    }
+
+    /** Subprojetos exigidos por este projeto. */
+    public function vinculos(): HasMany
+    {
+        return $this->hasMany(ProjetoVinculo::class, 'projeto_id')->orderBy('para_fase_pai');
+    }
+
+    /** Projetos que exigem este como subprojeto. */
+    public function vinculadoA(): HasMany
+    {
+        return $this->hasMany(ProjetoVinculo::class, 'subprojeto_id');
     }
 
     public function portoes(): HasMany
