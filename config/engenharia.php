@@ -15,6 +15,13 @@ return [
         7 => 'Produção e melhoria',
     ],
 
+    // Colunas do quadro de tarefas.
+    'tarefa_status' => [
+        'a_fazer' => 'A fazer',
+        'em_andamento' => 'Em andamento',
+        'concluida' => 'Concluída',
+    ],
+
     // Criterio para concluir cada fase (referencia: docs/06-fluxo-de-desenvolvimento.md).
     'criterios' => [
         0 => 'Requisitos completos, sem conflito e verificáveis.',

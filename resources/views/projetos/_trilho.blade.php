@@ -2,6 +2,7 @@
     <li><a href="{{ route('projetos.index') }}" title="Todos os projetos">@include('layouts._icone', ['nome' => 'projetos'])<span>Todos os projetos</span></a></li>
     @foreach ([
         ['chave' => 'resumo', 'rota' => 'projetos.show', 'icone' => 'painel', 'rotulo' => 'Resumo e fases'],
+        ['chave' => 'tarefas', 'rota' => 'projetos.tarefas', 'icone' => 'quadro', 'rotulo' => 'Tarefas (quadro)'],
         ['chave' => 'estrutura', 'rota' => 'projetos.estrutura', 'icone' => 'itens', 'rotulo' => 'Itens e estrutura'],
         ['chave' => 'subprojetos', 'rota' => 'projetos.subprojetos', 'icone' => 'ramificacao', 'rotulo' => 'Subprojetos'],
         ['chave' => 'historico', 'rota' => 'projetos.historico', 'icone' => 'historico', 'rotulo' => 'Histórico'],
