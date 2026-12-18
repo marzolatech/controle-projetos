@@ -139,3 +139,13 @@ Nota: certificação ISO só é concedida por organismo certificador acreditado.
 - Mesma regra de bloqueio das fases: não se cria nem altera tarefa de fase futura (o servidor recusa). Leitores só veem.
 - Concluir tarefas não bloqueia a aprovação de fase por enquanto; a aprovação continua sendo decisão de quem aprova.
 - Requer migração (`projeto_tarefas`): backup manual na Locaweb antes do deploy.
+
+## D50 - Cronograma (Gantt), dependências, caminho crítico e linha de base
+
+- O Gantt é desenhado no servidor como um SVG (sem JavaScript e sem estilo inline, por causa da CSP). Escalas: dias, semanas e meses. Mostra fases como barras-resumo, tarefas por andamento, fins de semana e a linha de "hoje".
+- **Dependências** fim-início com dias de espera (podem ser negativos). O sistema recusa tarefa de outro projeto, dependência repetida e ciclo. Se a sucessora começa antes do permitido, a seta fica vermelha tracejada e a tabela avisa "conflito" (não bloqueia, é aviso).
+- **Caminho crítico:** tarefas com folga zero até o fim do projeto, só pelas dependências fim-início, com contorno vermelho.
+- **Linha de base:** quem aprova fases pode guardar as datas atuais como plano original; aparece como barra cinza fina sob cada tarefa. Uma linha de base por projeto (salvar de novo substitui), registrada na auditoria.
+- **Subprojetos** aparecem como linhas recolhíveis (recolhidos por padrão, até 3 níveis); o link ▸/▾ alterna sem recarregar o conteúdo salvo. Barra-resumo vem das datas das tarefas do subprojeto.
+- Pendente: arrastar barras para mudar datas; os quatro tipos de dependência do MS Project.
+- Requer migração (`projeto_tarefa_dependencias`, `base_inicio/base_fim`, `linha_de_base_*`): backup manual antes do deploy.
