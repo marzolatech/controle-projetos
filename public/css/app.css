@@ -439,3 +439,29 @@ th.col-imagem, td.col-imagem { width: 4.2rem; }
 .visao.ativa { background: var(--laranja-claro); outline: 1px solid var(--laranja); }
 .visao form { margin: 0; }
 .visao button { margin: 0; padding: 0 .5rem; border-radius: 1rem; }
+
+/* ---- Calendario, indicadores, conversa e horas ---- */
+.trilho { overflow-y: auto; }
+.grade-duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 1rem; align-items: start; }
+.paginacao { display: flex; gap: 1rem; margin: .8rem 0 0; }
+.calendario { width: 100%; border-collapse: collapse; table-layout: fixed; background: #fff; }
+.calendario th { padding: .5rem; background: #f1f4f8; font-size: .8rem; text-transform: uppercase; color: var(--suave); }
+.calendario td { vertical-align: top; height: 6.5rem; border: 1px solid var(--borda); padding: .25rem; }
+.calendario td.fora-do-mes { background: #f6f7f9; color: #9aa6b4; }
+.calendario td.hoje { outline: 2px solid var(--laranja); outline-offset: -2px; }
+.dia-numero { display: block; font-size: .8rem; font-weight: 700; margin-bottom: .2rem; }
+.evento { display: block; font-size: .75rem; color: #fff; text-decoration: none; border-radius: .25rem; padding: .1rem .35rem; margin-bottom: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.g-a_fazer-fundo { background: #7d8896; }
+.g-em_andamento-fundo { background: #d85a06; }
+.g-concluida-fundo { background: #2e9e5b; }
+.evento.atrasada { background: #c0392b; }
+.cartoes-numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.cartoes-numeros .painel-card { display: flex; flex-direction: column; gap: .2rem; }
+.cartoes-numeros small { color: var(--suave); }
+.cartoes-numeros strong { font-size: 1.9rem; }
+.cartoes-numeros strong.alerta { color: #c0392b; }
+.barras { max-width: 100%; height: auto; }
+.barra-valor { fill: var(--laranja); }
+.comentario { border-top: 1px solid var(--borda); padding: .8rem 0; }
+.comentario p { margin: .3rem 0; }
+.comentario form { margin: .4rem 0 0; }

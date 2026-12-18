@@ -18,7 +18,9 @@ class Navegacao
                 ['rotulo' => 'Painel', 'icone' => 'painel', 'rota' => 'painel', 'ativa' => ['painel']],
             ]],
             ['chave' => 'projetos', 'rotulo' => 'Projetos', 'icone' => 'projetos', 'rota' => 'projetos.index', 'ativa' => ['projetos.*'], 'permissao' => 'projetos.ver', 'filhos' => [
-                ['rotulo' => 'Lista de projetos', 'icone' => 'projetos', 'rota' => 'projetos.index', 'ativa' => ['projetos.*']],
+                ['rotulo' => 'Lista de projetos', 'icone' => 'projetos', 'rota' => 'projetos.index', 'ativa' => ['projetos.index', 'projetos.create', 'projetos.visoes.*']],
+                ['rotulo' => 'Calendário', 'icone' => 'calendario', 'rota' => 'projetos.calendario', 'ativa' => ['projetos.calendario']],
+                ['rotulo' => 'Indicadores', 'icone' => 'grafico', 'rota' => 'projetos.indicadores', 'ativa' => ['projetos.indicadores']],
             ]],
             ['chave' => 'itens', 'rotulo' => 'Itens e revisões', 'icone' => 'itens', 'rota' => 'itens.index', 'ativa' => ['itens.*'], 'permissao' => 'itens.ver', 'filhos' => [
                 ['rotulo' => 'Lista de itens', 'icone' => 'itens', 'rota' => 'itens.index', 'ativa' => ['itens.*']],

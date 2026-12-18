@@ -4,6 +4,9 @@ use App\Http\Controllers\Admin\ConviteController;
 use App\Http\Controllers\Admin\EmpresaController;
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\AprovacaoController;
+use App\Http\Controllers\AtividadeController;
+use App\Http\Controllers\CalendarioController;
+use App\Http\Controllers\ComentarioController;
 use App\Http\Controllers\ConviteAceiteController;
 use App\Http\Controllers\Empresa\CampoProjetoController;
 use App\Http\Controllers\Empresa\CargoController;
@@ -11,6 +14,8 @@ use App\Http\Controllers\Empresa\DadosEmpresaController;
 use App\Http\Controllers\Empresa\EquipeController;
 use App\Http\Controllers\Empresa\SegmentoController;
 use App\Http\Controllers\GanttController;
+use App\Http\Controllers\HoraController;
+use App\Http\Controllers\IndicadoresController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\PainelController;
 use App\Http\Controllers\PerfilController;
@@ -56,6 +61,8 @@ Route::middleware(['auth', 'conta-ativa', '2fa'])->group(function () {
     // Projetos
     Route::prefix('projetos')->name('projetos.')->group(function () {
         Route::get('/', [ProjetoController::class, 'index'])->middleware('can:projetos.ver')->name('index');
+        Route::get('calendario', [CalendarioController::class, 'index'])->middleware('can:projetos.ver')->name('calendario');
+        Route::get('indicadores', [IndicadoresController::class, 'index'])->middleware('can:projetos.ver')->name('indicadores');
         Route::post('visoes', [VisaoProjetoController::class, 'store'])->middleware('can:projetos.ver')->name('visoes.criar');
         Route::delete('visoes/{visao}', [VisaoProjetoController::class, 'destroy'])->middleware('can:projetos.ver')->name('visoes.remover');
         Route::get('novo', [ProjetoController::class, 'create'])->middleware('can:projetos.criar')->name('create');
@@ -76,6 +83,14 @@ Route::middleware(['auth', 'conta-ativa', '2fa'])->group(function () {
         Route::get('{projeto}/aprovacao', [AprovacaoController::class, 'index'])->middleware('can:projetos.ver')->name('aprovacao');
         Route::post('{projeto}/aprovadores', [AprovacaoController::class, 'store'])->middleware('can:projetos.editar')->name('aprovadores.criar');
         Route::delete('{projeto}/aprovadores/{aprovador}', [AprovacaoController::class, 'destroy'])->middleware('can:projetos.editar')->name('aprovadores.remover');
+        Route::get('{projeto}/calendario', [CalendarioController::class, 'projeto'])->middleware('can:projetos.ver')->name('calendario.projeto');
+        Route::get('{projeto}/atividade', [AtividadeController::class, 'index'])->middleware('can:projetos.ver')->name('atividade');
+        Route::get('{projeto}/conversa', [ComentarioController::class, 'index'])->middleware('can:projetos.ver')->name('conversa');
+        Route::post('{projeto}/comentarios', [ComentarioController::class, 'store'])->middleware(['can:projetos.editar', 'throttle:30,1'])->name('comentarios.criar');
+        Route::delete('{projeto}/comentarios/{comentario}', [ComentarioController::class, 'destroy'])->middleware('can:projetos.ver')->name('comentarios.remover');
+        Route::get('{projeto}/horas', [HoraController::class, 'index'])->middleware('can:projetos.ver')->name('horas');
+        Route::post('{projeto}/horas', [HoraController::class, 'store'])->middleware(['can:projetos.editar', 'throttle:60,1'])->name('horas.criar');
+        Route::delete('{projeto}/horas/{hora}', [HoraController::class, 'destroy'])->middleware('can:projetos.ver')->name('horas.remover');
         Route::get('{projeto}/foto', [ProjetoController::class, 'foto'])->middleware('can:projetos.ver')->name('foto');
         Route::post('{projeto}/foto', [ProjetoController::class, 'salvarFoto'])->middleware(['can:projetos.editar', 'throttle:20,1'])->name('foto.salvar');
         Route::delete('{projeto}/foto', [ProjetoController::class, 'removerFoto'])->middleware('can:projetos.editar')->name('foto.remover');
