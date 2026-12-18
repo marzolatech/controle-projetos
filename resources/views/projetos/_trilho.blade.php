@@ -7,7 +7,11 @@
         ['chave' => 'estrutura', 'rota' => 'projetos.estrutura', 'icone' => 'itens', 'rotulo' => 'Itens e estrutura'],
         ['chave' => 'subprojetos', 'rota' => 'projetos.subprojetos', 'icone' => 'ramificacao', 'rotulo' => 'Subprojetos'],
         ['chave' => 'aprovacao', 'rota' => 'projetos.aprovacao', 'icone' => 'escudo', 'rotulo' => 'Fluxo de aprovação'],
-        ['chave' => 'historico', 'rota' => 'projetos.historico', 'icone' => 'historico', 'rotulo' => 'Histórico'],
+        ['chave' => 'historico', 'rota' => 'projetos.historico', 'icone' => 'historico', 'rotulo' => 'Histórico de fases'],
+        ['chave' => 'conversa', 'rota' => 'projetos.conversa', 'icone' => 'balao', 'rotulo' => 'Conversa'],
+        ['chave' => 'horas', 'rota' => 'projetos.horas', 'icone' => 'relogio', 'rotulo' => 'Horas'],
+        ['chave' => 'calendario', 'rota' => 'projetos.calendario.projeto', 'icone' => 'calendario', 'rotulo' => 'Calendário'],
+        ['chave' => 'atividade', 'rota' => 'projetos.atividade', 'icone' => 'atividade', 'rotulo' => 'Atividade'],
     ] as $componente)
         <li><a href="{{ route($componente['rota'], $projeto) }}" @class(['ativo' => $aba === $componente['chave']]) title="{{ $componente['rotulo'] }}" @if ($aba === $componente['chave']) aria-current="page" @endif>@include('layouts._icone', ['nome' => $componente['icone']])<span>{{ $componente['rotulo'] }}</span></a></li>
     @endforeach

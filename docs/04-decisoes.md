@@ -165,3 +165,12 @@ Nota: certificação ISO só é concedida por organismo certificador acreditado.
 - Aparecem na ficha do projeto, editáveis com um clique (mesma edição direta dos campos fixos), e viram filtros na lista.
 - A lista de projetos filtra por texto (código ou nome), fase, responsável e campos extras. **Visões salvas** guardam um conjunto de filtros com um nome: pessoais, ou compartilhadas com a empresa por quem pode editar projetos. Quem criou remove; administrador remove as compartilhadas.
 - Requer migração (`campos_projeto`, `projeto_campo_valores`, `visoes_projeto`).
+
+## D53 - Calendário, indicadores, conversa com menções, atividade e horas
+
+- **Calendário:** visão mensal das tarefas, de todos os projetos ou de um só, com filtro "só as minhas". Cada tarefa aparece em todos os dias entre início e fim (só no dia, se tiver uma data só).
+- **Indicadores:** projetos por fase, tarefas por andamento, tarefas e aprovações atrasadas, aprovações esperando (e as suas), horas dos últimos 30 dias por projeto. Gráficos em SVG, sem JavaScript.
+- **Conversa:** comentários no projeto ou numa tarefa, com menção a colegas da mesma empresa (escolhidos numa lista, sem adivinhar nomes no texto). O e-mail de menção só leva o código do projeto e o nome de quem escreveu, nunca o texto. Quem comenta precisa poder editar projetos; leitores só leem. Quem escreveu (ou o administrador) remove.
+- **Atividade:** linha do tempo do projeto montada da trilha de auditoria, sem editar nada. Mostra resumo curto de cada evento (sem parecer completo).
+- **Horas:** apontamento por data (1:30 ou 1,5), com tarefa opcional; totais do mês por pessoa e por tarefa. Não aceita data futura nem mais de 24 horas por registro. Cada pessoa remove os seus; administrador remove qualquer um.
+- Requer migração (`projeto_comentarios`, `projeto_horas`).
