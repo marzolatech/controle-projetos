@@ -54,9 +54,16 @@ Route::middleware(['auth', 'conta-ativa', '2fa'])->group(function () {
         Route::get('novo', [ProjetoController::class, 'create'])->middleware('can:projetos.criar')->name('create');
         Route::post('/', [ProjetoController::class, 'store'])->middleware('can:projetos.criar')->name('store');
         Route::get('{projeto}', [ProjetoController::class, 'show'])->middleware('can:projetos.ver')->name('show');
+        Route::get('{projeto}/estrutura', [ProjetoController::class, 'estrutura'])->middleware('can:projetos.ver')->name('estrutura');
+        Route::get('{projeto}/subprojetos', [ProjetoController::class, 'subprojetos'])->middleware('can:projetos.ver')->name('subprojetos');
+        Route::get('{projeto}/historico', [ProjetoController::class, 'historico'])->middleware('can:projetos.ver')->name('historico');
+        Route::get('{projeto}/foto', [ProjetoController::class, 'foto'])->middleware('can:projetos.ver')->name('foto');
+        Route::post('{projeto}/foto', [ProjetoController::class, 'salvarFoto'])->middleware(['can:projetos.editar', 'throttle:20,1'])->name('foto.salvar');
+        Route::delete('{projeto}/foto', [ProjetoController::class, 'removerFoto'])->middleware('can:projetos.editar')->name('foto.remover');
+        Route::patch('{projeto}/campos/{campo}', [ProjetoController::class, 'campo'])->middleware(['can:projetos.editar', 'throttle:120,1'])->name('campo');
         Route::get('{projeto}/editar', [ProjetoController::class, 'edit'])->middleware('can:projetos.editar')->name('edit');
         Route::put('{projeto}', [ProjetoController::class, 'update'])->middleware('can:projetos.editar')->name('update');
-        Route::post('{projeto}/portao', [ProjetoController::class, 'portao'])->middleware('can:projetos.aprovar_fase')->name('portao');
+        Route::post('{projeto}/fase', [ProjetoController::class, 'decidirFase'])->middleware('can:projetos.aprovar_fase')->name('fase');
         Route::put('{projeto}/itens/{item}/entregavel', [ProjetoController::class, 'entregavel'])->middleware('can:projetos.editar')->name('itens.entregavel');
         Route::post('{projeto}/vinculos', [ProjetoController::class, 'vincularProjeto'])->middleware('can:projetos.editar')->name('vinculos.criar');
         Route::delete('{projeto}/vinculos/{subprojeto}', [ProjetoController::class, 'desvincularProjeto'])->middleware('can:projetos.editar')->name('vinculos.remover');

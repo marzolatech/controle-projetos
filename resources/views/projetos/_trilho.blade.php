@@ -1,0 +1,14 @@
+<ul>
+    <li><a href="{{ route('projetos.index') }}" title="Todos os projetos">@include('layouts._icone', ['nome' => 'projetos'])<span>Todos os projetos</span></a></li>
+    @foreach ([
+        ['chave' => 'resumo', 'rota' => 'projetos.show', 'icone' => 'painel', 'rotulo' => 'Resumo e fases'],
+        ['chave' => 'estrutura', 'rota' => 'projetos.estrutura', 'icone' => 'itens', 'rotulo' => 'Itens e estrutura'],
+        ['chave' => 'subprojetos', 'rota' => 'projetos.subprojetos', 'icone' => 'ramificacao', 'rotulo' => 'Subprojetos'],
+        ['chave' => 'historico', 'rota' => 'projetos.historico', 'icone' => 'historico', 'rotulo' => 'Histórico'],
+    ] as $componente)
+        <li><a href="{{ route($componente['rota'], $projeto) }}" @class(['ativo' => $aba === $componente['chave']]) title="{{ $componente['rotulo'] }}" @if ($aba === $componente['chave']) aria-current="page" @endif>@include('layouts._icone', ['nome' => $componente['icone']])<span>{{ $componente['rotulo'] }}</span></a></li>
+    @endforeach
+    @foreach ([['clipe', 'Arquivos'], ['roteiro', 'Roteiros'], ['ferramenta', 'Ferramentas e máquinas']] as [$icone, $rotulo])
+        <li><span class="em-breve" aria-disabled="true" title="{{ $rotulo }} (em breve)">@include('layouts._icone', ['nome' => $icone])<span>{{ $rotulo }} · em breve</span></span></li>
+    @endforeach
+</ul>

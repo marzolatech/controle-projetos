@@ -67,7 +67,7 @@ class SubprojetosTest extends TestCase
         $this->vincular($u, $equipB, $placa)->assertSessionHasNoErrors();
 
         $this->assertSame(2, ProjetoVinculo::where('subprojeto_id', $placa->id)->count());
-        $this->get("/projetos/{$placa->id}")->assertOk()->assertSee($equipA->codigo)->assertSee($equipB->codigo);
+        $this->get("/projetos/{$placa->id}/subprojetos")->assertOk()->assertSee($equipA->codigo)->assertSee($equipB->codigo);
         $this->assertDatabaseHas('auditoria', ['acao' => 'projeto_vinculado']);
     }
 
@@ -128,7 +128,7 @@ class SubprojetosTest extends TestCase
         $this->assertDatabaseHas('auditoria', ['acao' => 'projeto_desvinculado']);
     }
 
-    public function test_modo_obrigatorio_bloqueia_o_portao_ate_o_subprojeto_chegar_na_fase(): void
+    public function test_modo_obrigatorio_bloqueia_o_fase_ate_o_subprojeto_chegar_na_fase(): void
     {
         $e = $this->empresa();
         $this->modo($e, 'obrigatorio');
@@ -138,12 +138,12 @@ class SubprojetosTest extends TestCase
         $this->fase($equip, 2);
         $this->vincular($u, $equip, $placa, 3, 4);
 
-        $this->actingAs($u)->post("/projetos/{$equip->id}/portao", ['decisao' => 'aprovar', 'parecer' => 'Conceito aprovado pela diretoria'])
-            ->assertSessionHasErrors('portao');
+        $this->actingAs($u)->post("/projetos/{$equip->id}/fase", ['decisao' => 'aprovar', 'parecer' => 'Conceito aprovado pela diretoria'])
+            ->assertSessionHasErrors('fase');
         $this->assertSame(2, $equip->fresh()->fase_atual);
 
         $this->fase($placa, 4);
-        $this->actingAs($u)->post("/projetos/{$equip->id}/portao", ['decisao' => 'aprovar', 'parecer' => 'Conceito aprovado pela diretoria'])
+        $this->actingAs($u)->post("/projetos/{$equip->id}/fase", ['decisao' => 'aprovar', 'parecer' => 'Conceito aprovado pela diretoria'])
             ->assertSessionHasNoErrors();
         $this->assertSame(3, $equip->fresh()->fase_atual);
     }
@@ -158,10 +158,10 @@ class SubprojetosTest extends TestCase
         $this->fase($equip, 2);
         $this->vincular($u, $equip, $placa, 3, 4);
 
-        $this->actingAs($u)->post("/projetos/{$equip->id}/portao", ['decisao' => 'aprovar'])->assertSessionHasErrors('parecer');
+        $this->actingAs($u)->post("/projetos/{$equip->id}/fase", ['decisao' => 'aprovar'])->assertSessionHasErrors('parecer');
         $this->assertSame(2, $equip->fresh()->fase_atual);
 
-        $this->actingAs($u)->post("/projetos/{$equip->id}/portao", ['decisao' => 'aprovar', 'parecer' => 'Placa atrasada, seguimos com o conceito'])
+        $this->actingAs($u)->post("/projetos/{$equip->id}/fase", ['decisao' => 'aprovar', 'parecer' => 'Placa atrasada, seguimos com o conceito'])
             ->assertSessionHasNoErrors();
 
         $this->assertSame(3, $equip->fresh()->fase_atual);
@@ -179,11 +179,11 @@ class SubprojetosTest extends TestCase
         $this->fase($equip, 2);
         $this->vincular($u, $equip, $placa, 3, 6);
 
-        $this->actingAs($u)->post("/projetos/{$equip->id}/portao", ['decisao' => 'aprovar'])->assertSessionHasNoErrors();
+        $this->actingAs($u)->post("/projetos/{$equip->id}/fase", ['decisao' => 'aprovar'])->assertSessionHasNoErrors();
         $this->assertSame(3, $equip->fresh()->fase_atual);
 
         $this->modo2($e, 'obrigatorio');
-        $this->actingAs($u)->post("/projetos/{$equip->id}/portao", ['decisao' => 'devolver', 'parecer' => 'Voltar para refazer o conceito'])->assertSessionHasNoErrors();
+        $this->actingAs($u)->post("/projetos/{$equip->id}/fase", ['decisao' => 'devolver', 'parecer' => 'Voltar para refazer o conceito'])->assertSessionHasNoErrors();
         $this->assertSame(2, $equip->fresh()->fase_atual);
     }
 
@@ -193,7 +193,7 @@ class SubprojetosTest extends TestCase
         $empresa->refresh();
     }
 
-    public function test_tela_do_projeto_mostra_pendencias_do_portao(): void
+    public function test_tela_do_projeto_mostra_pendencias_da_fase(): void
     {
         $e = $this->empresa();
         $u = $this->usuario($e);
@@ -202,10 +202,11 @@ class SubprojetosTest extends TestCase
         $this->vincular($u, $equip, $placa, 1, 5);
 
         $this->get("/projetos/{$equip->id}")->assertOk()
-            ->assertSee('Portão retido por subprojetos')
+            ->assertSee('Avanço de fase retido por subprojetos');
+        $this->get("/projetos/{$equip->id}/subprojetos")->assertOk()
             ->assertSee('Subprojetos exigidos')
             ->assertSee($placa->codigo);
-        $this->get("/projetos/{$placa->id}")->assertOk()->assertSee('Também é subprojeto de');
+        $this->get("/projetos/{$placa->id}/subprojetos")->assertOk()->assertSee('Também é subprojeto de');
     }
 
     public function test_entregavel_marcado_ao_vincular_item_e_alternavel(): void
