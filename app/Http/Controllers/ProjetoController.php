@@ -7,12 +7,15 @@ use App\Models\Item;
 use App\Models\Projeto;
 use App\Models\ProjetoPortao;
 use App\Models\User;
+use App\Services\Imagens;
 use App\Services\Sequencias;
 use App\Services\VinculosProjeto;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use RuntimeException;
 
 class ProjetoController extends Controller
 {
@@ -46,16 +49,112 @@ class ProjetoController extends Controller
         return redirect()->route('projetos.show', $projeto)->with('status', 'Projeto criado.');
     }
 
-    public function show(Projeto $projeto): View
+    public function show(Request $request, Projeto $projeto): View
     {
-        return view('projetos.show', [
-            'projeto' => $projeto->load('responsavel', 'itens.revisoes', 'portoes.decididoPor', 'vinculos.subprojeto', 'vinculadoA.projeto'),
+        return view('projetos.show', $this->dados($request, $projeto) + [
+            'pendenciasDaFase' => VinculosProjeto::pendencias($projeto, $projeto->fase_atual + 1),
+            'modo' => $projeto->empresa->modoDoSegmento('projeto_desenvolvimento'),
+        ]);
+    }
+
+    public function estrutura(Request $request, Projeto $projeto): View
+    {
+        return view('projetos.estrutura', $this->dados($request, $projeto) + [
             'disponiveis' => Item::whereNotIn('id', $projeto->itens()->pluck('itens.id'))->orderBy('codigo')->get(),
+        ]);
+    }
+
+    public function subprojetos(Request $request, Projeto $projeto): View
+    {
+        return view('projetos.subprojetos', $this->dados($request, $projeto) + [
             'candidatos' => Projeto::where('id', '!=', $projeto->id)
                 ->whereNotIn('id', $projeto->vinculos()->pluck('subprojeto_id'))
                 ->orderBy('codigo')->get(),
-            'pendenciasDoPortao' => VinculosProjeto::pendencias($projeto, $projeto->fase_atual + 1),
-            'modo' => $projeto->empresa->modoDoSegmento('projeto_desenvolvimento'),
+        ]);
+    }
+
+    public function historico(Request $request, Projeto $projeto): View
+    {
+        return view('projetos.historico', $this->dados($request, $projeto));
+    }
+
+    /** @return array<string, mixed> */
+    private function dados(Request $request, Projeto $projeto): array
+    {
+        return [
+            'projeto' => $projeto->load('responsavel', 'itens.revisoes', 'portoes.decididoPor', 'vinculos.subprojeto', 'vinculadoA.projeto'),
+            'usuarios' => $this->usuarios($request),
+        ];
+    }
+
+    public function foto(Projeto $projeto)
+    {
+        return Imagens::resposta($projeto->foto_path);
+    }
+
+    public function salvarFoto(Request $request, Projeto $projeto): RedirectResponse
+    {
+        $request->validate(['foto' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120']], [
+            'foto.mimes' => 'Envie uma imagem JPG, PNG ou WebP.',
+            'foto.max' => 'A foto deve ter no máximo 5 MB.',
+        ]);
+
+        try {
+            $novo = Imagens::salvar($request->file('foto'), 'projetos/'.$projeto->empresa_id, 'projeto-'.$projeto->id.'-'.bin2hex(random_bytes(4)), 800);
+        } catch (RuntimeException) {
+            return back()->withErrors(['foto' => 'Não foi possível ler essa imagem. Tente outro arquivo.']);
+        }
+
+        Imagens::apagar($projeto->foto_path);
+        $projeto->forceFill(['foto_path' => $novo])->save();
+        Auditoria::registrar('projeto_foto_alterada', $projeto, ['codigo' => $projeto->codigo]);
+
+        return back()->with('status', 'Foto do projeto atualizada.');
+    }
+
+    public function removerFoto(Projeto $projeto): RedirectResponse
+    {
+        Imagens::apagar($projeto->foto_path);
+        $projeto->forceFill(['foto_path' => null])->save();
+        Auditoria::registrar('projeto_foto_removida', $projeto, ['codigo' => $projeto->codigo]);
+
+        return back()->with('status', 'Foto do projeto removida.');
+    }
+
+    /** Edicao direta de um campo (clicar, editar, salvar), respondendo em JSON para a tela atualizar sem recarregar. */
+    public function campo(Request $request, Projeto $projeto, string $campo): JsonResponse
+    {
+        $regras = [
+            'nome' => ['required', 'string', 'max:255'],
+            'descricao' => ['nullable', 'string', 'max:5000'],
+            'responsavel_id' => ['required', 'integer', Rule::exists('users', 'id')->where('empresa_id', $request->user()->empresa_id)->where('ativo', true)],
+            'inicio_previsto' => ['nullable', 'date', ...($projeto->fim_previsto ? ['before_or_equal:'.$projeto->fim_previsto->format('Y-m-d')] : [])],
+            'fim_previsto' => ['nullable', 'date', ...($projeto->inicio_previsto ? ['after_or_equal:'.$projeto->inicio_previsto->format('Y-m-d')] : [])],
+        ];
+        abort_unless(isset($regras[$campo]), 404);
+
+        $valor = $request->merge([$campo => $request->input('valor')])->validate([$campo => $regras[$campo]])[$campo] ?? null;
+
+        $projeto->forceFill([$campo => $valor])->save();
+        $projeto->load('responsavel');
+        Auditoria::registrar('projeto_editado', $projeto, ['codigo' => $projeto->codigo, 'campo' => $campo]);
+
+        $exibicao = match ($campo) {
+            'responsavel_id' => $projeto->responsavel?->name,
+            'inicio_previsto' => $projeto->inicio_previsto?->format('d/m/Y'),
+            'fim_previsto' => $projeto->fim_previsto?->format('d/m/Y'),
+            default => $projeto->{$campo},
+        };
+        $bruto = match ($campo) {
+            'inicio_previsto' => $projeto->inicio_previsto?->format('Y-m-d'),
+            'fim_previsto' => $projeto->fim_previsto?->format('Y-m-d'),
+            default => $projeto->{$campo},
+        };
+
+        return response()->json([
+            'valor' => $bruto,
+            'exibicao' => $exibicao,
+            'titulo' => $campo === 'nome' ? $projeto->codigo.' · '.$projeto->nome : null,
         ]);
     }
 

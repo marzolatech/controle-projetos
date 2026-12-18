@@ -85,11 +85,15 @@
 
 <div class="corpo">
     <nav class="trilho" id="menu-lateral" aria-label="Páginas da seção">
-        <ul>
-            @foreach (($navegacao['atual']['filhos'] ?? []) as $filho)
-                <li><a href="{{ $filho['url'] }}" @class(['ativo' => $filho['ativo']]) title="{{ $filho['rotulo'] }}">@include('layouts._icone', ['nome' => $filho['icone']])<span>{{ $filho['rotulo'] }}</span></a></li>
-            @endforeach
-        </ul>
+        @hasSection('trilho')
+            @yield('trilho')
+        @else
+            <ul>
+                @foreach (($navegacao['atual']['filhos'] ?? []) as $filho)
+                    <li><a href="{{ $filho['url'] }}" @class(['ativo' => $filho['ativo']]) title="{{ $filho['rotulo'] }}">@include('layouts._icone', ['nome' => $filho['icone']])<span>{{ $filho['rotulo'] }}</span></a></li>
+                @endforeach
+            </ul>
+        @endif
         <button type="button" class="trilho-alternar" id="alternar-trilho" aria-label="Mostrar ou esconder os nomes do menu" aria-expanded="false">
             @include('layouts._icone', ['nome' => 'chevron'])
         </button>

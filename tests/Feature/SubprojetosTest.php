@@ -67,7 +67,7 @@ class SubprojetosTest extends TestCase
         $this->vincular($u, $equipB, $placa)->assertSessionHasNoErrors();
 
         $this->assertSame(2, ProjetoVinculo::where('subprojeto_id', $placa->id)->count());
-        $this->get("/projetos/{$placa->id}")->assertOk()->assertSee($equipA->codigo)->assertSee($equipB->codigo);
+        $this->get("/projetos/{$placa->id}/subprojetos")->assertOk()->assertSee($equipA->codigo)->assertSee($equipB->codigo);
         $this->assertDatabaseHas('auditoria', ['acao' => 'projeto_vinculado']);
     }
 
@@ -202,10 +202,11 @@ class SubprojetosTest extends TestCase
         $this->vincular($u, $equip, $placa, 1, 5);
 
         $this->get("/projetos/{$equip->id}")->assertOk()
-            ->assertSee('Avanço de fase retido por subprojetos')
+            ->assertSee('Avanço de fase retido por subprojetos');
+        $this->get("/projetos/{$equip->id}/subprojetos")->assertOk()
             ->assertSee('Subprojetos exigidos')
             ->assertSee($placa->codigo);
-        $this->get("/projetos/{$placa->id}")->assertOk()->assertSee('Também é subprojeto de');
+        $this->get("/projetos/{$placa->id}/subprojetos")->assertOk()->assertSee('Também é subprojeto de');
     }
 
     public function test_entregavel_marcado_ao_vincular_item_e_alternavel(): void

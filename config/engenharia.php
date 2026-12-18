@@ -15,6 +15,18 @@ return [
         7 => 'Produção e melhoria',
     ],
 
+    // Criterio para concluir cada fase (referencia: docs/06-fluxo-de-desenvolvimento.md).
+    'criterios' => [
+        0 => 'Requisitos completos, sem conflito e verificáveis.',
+        1 => 'Plano aprovado: etapas, responsáveis, prazos e riscos.',
+        2 => 'Conceito aprovado, com riscos aceitos ou tratados.',
+        3 => 'Análise crítica do projeto realizada e registrada (ISO 9001, 8.3.4).',
+        4 => 'Todos os requisitos verificados ou desvios aprovados.',
+        5 => 'Validação aprovada no uso real.',
+        6 => 'Revisões liberadas por um Aprovador, com estrutura, roteiro e arquivos completos.',
+        7 => 'Produção em andamento. Mudanças só por nova revisão.',
+    ],
+
     'tipos_item' => [
         'peca_fabricada' => 'Peça fabricada',
         'montagem' => 'Montagem',

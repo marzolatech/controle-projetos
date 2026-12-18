@@ -122,3 +122,12 @@ Nota: certificação ISO só é concedida por organismo certificador acreditado.
 - Efeito na aprovação de fase do projeto pai, conforme o segmento "Projeto e desenvolvimento": **obrigatório** bloqueia; **aviso** deixa avançar só com justificativa no parecer (a exceção fica no histórico e na auditoria); **desligado** ignora. Devolver fase nunca é bloqueado.
 - Revisões novas de um item reutilizado não alteram os produtos que já o usam: cada produto decide quando migrar (pedido de mudança, etapa futura).
 - Pendente: Gantt com os subprojetos como linhas recolhíveis; aviso de "revisão nova disponível" nos produtos que usam um item.
+
+## D48 - Projetos v2: foto, lista/fichas, edição direta e fases em abas
+
+- **Lista de projetos:** coluna inicial de imagem (miniatura ou ícone), chave Lista/Fichas e caixa "Imagens" que mostra ou oculta a coluna. As duas escolhas ficam guardadas só no navegador da pessoa (localStorage, opcional).
+- **Foto do projeto:** enviada na tela do projeto (JPG, PNG ou WebP, até 5 MB), regravada como PNG sem metadados EXIF em armazenamento privado e servida só a usuários da mesma empresa com permissão de ver projetos. Trocar ou remover apaga o arquivo antigo; tudo na auditoria.
+- **Edição direta:** nome, descrição, responsável e datas viram campo ao clicar, com botão "Salvar" flutuante ao lado; Esc ou clicar fora cancela. Vai por `PATCH /projetos/{id}/campos/{campo}` com as mesmas regras do formulário; quem não pode editar vê texto simples. Sem JavaScript inline (CSP).
+- **Fases em abas:** as 8 fases aparecem como abas navegáveis mesmo sem terem começado. Fases futuras mostram cadeado fechado e seus formulários ficam desabilitados; fase vigente e aprovadas mostram cadeado aberto. O bloqueio também vale no servidor, que só decide a fase vigente. Cada fase mostra o critério para concluir (`config/engenharia.php`) e seus registros.
+- **Componentes no menu lateral:** Resumo e fases, Itens e estrutura, Subprojetos e Histórico viram páginas próprias, acessadas pelo menu à esquerda do projeto. Arquivos, Roteiros e Ferramentas aparecem como "em breve".
+- Requer migração (`projetos.foto_path`): fazer backup manual no painel da Locaweb antes do deploy.

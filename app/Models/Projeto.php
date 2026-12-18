@@ -50,6 +50,14 @@ class Projeto extends Model
         return $this->hasMany(ProjetoPortao::class, 'projeto_id')->orderByDesc('id');
     }
 
+    /** URL da foto (com versao para o navegador nao usar copia antiga) ou null. */
+    public function fotoUrl(): ?string
+    {
+        return $this->foto_path
+            ? route('projetos.foto', ['projeto' => $this->id, 'v' => substr(md5($this->foto_path), 0, 8)])
+            : null;
+    }
+
     public function nomeDaFase(?int $fase = null): string
     {
         return config('engenharia.fases')[$fase ?? $this->fase_atual] ?? '-';

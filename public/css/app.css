@@ -300,3 +300,74 @@ body.visitante { display: flex; flex-direction: column; place-items: unset; min-
 .barra-secao .secao-atual { padding: .85rem 0; font-size: 1rem; font-weight: 700; color: #fff; }
 .opcoes-secao { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; margin-left: 1rem; }
 .opcoes-secao:empty { display: none; }
+
+/* ---- Projetos v2: lista/fichas, ficha do projeto, edicao direta, abas de fase, trilho do projeto ---- */
+.acoes-pagina { align-items: center; }
+.acoes-pagina label { margin: 0; font-weight: 600; display: inline-flex; align-items: center; gap: .45rem; font-size: .9rem; cursor: pointer; }
+.acoes-pagina input[type=checkbox] { width: auto; padding: 0; margin: 0; }
+.chave { gap: .5rem; }
+.chave input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chave-trilho { position: relative; width: 2.4rem; height: 1.3rem; border-radius: 1rem; background: #b8c1cc; transition: background .15s; }
+.chave-trilho::after { content: ""; position: absolute; top: .15rem; left: .15rem; width: 1rem; height: 1rem; border-radius: 50%; background: #fff; transition: transform .15s; }
+.chave input:checked + .chave-trilho { background: var(--laranja); }
+.chave input:checked + .chave-trilho::after { transform: translateX(1.1rem); }
+.chave input:focus-visible + .chave-trilho { outline: 2px solid var(--carvao); outline-offset: 2px; }
+
+.visao-lista .fichas { display: none; }
+.visao-fichas .tabela-projetos { display: none; }
+.sem-imagens .col-imagem { display: none; }
+th.col-imagem, td.col-imagem { width: 4.2rem; }
+.miniatura { display: inline-flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; object-fit: cover; border-radius: .4rem; background: #eef1f5; color: #8d96a1; vertical-align: middle; }
+.fichas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; }
+.ficha { background: #fff; border: 1px solid var(--borda); border-radius: .6rem; overflow: hidden; }
+.ficha a { display: block; color: inherit; text-decoration: none; }
+.ficha a:hover { box-shadow: 0 2px 10px rgba(0,0,0,.1); }
+.ficha-imagem { display: block; height: 9rem; background: #eef1f5; }
+.ficha-imagem img, .ficha-imagem .miniatura { width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
+.ficha-corpo { display: flex; flex-direction: column; gap: .35rem; padding: .8rem 1rem 1rem; }
+.ficha-codigo { color: var(--laranja); font-weight: 700; }
+.chip-fase { align-self: flex-start; padding: .15rem .6rem; border-radius: 1rem; background: var(--laranja-claro); color: #8a3a05; font-size: .8rem; }
+.trilha-fases { display: flex; gap: .2rem; }
+.trilha-fases i { flex: 1; height: .3rem; border-radius: .2rem; background: #dfe3e8; }
+.trilha-fases i.feito { background: var(--laranja); }
+
+.ficha-projeto { display: flex; gap: 1.5rem; align-items: flex-start; flex-wrap: wrap; }
+.ficha-foto { display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; }
+.ficha-foto img, .foto-vazia { width: 10rem; height: 10rem; border-radius: .5rem; object-fit: cover; background: #eef1f5; display: flex; align-items: center; justify-content: center; color: #8d96a1; }
+.foto-envio { margin: 0; }
+.foto-envio input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.botao-arquivo { display: inline-block; margin: 0; padding: .3rem .7rem; border: 1px solid #b8c1cc; border-radius: .4rem; background: #fff; font-size: .9rem; font-weight: 500; cursor: pointer; }
+.botao-arquivo:hover { background: #eef1f5; }
+.foto-envio input[type=file]:focus-visible + .botao-arquivo, .foto-envio:focus-within .botao-arquivo { outline: 2px solid var(--laranja); }
+.ficha-dados { flex: 1; min-width: 16rem; margin: 0; display: grid; grid-template-columns: 9rem 1fr; gap: .6rem 1rem; align-items: start; }
+.ficha-dados dt { font-weight: 600; color: var(--suave); padding-top: .15rem; }
+.ficha-dados dd { margin: 0; max-width: 40rem; overflow-wrap: anywhere; }
+
+.editavel { display: inline-block; min-width: 6rem; padding: .1rem .4rem; margin: -.1rem -.4rem; border-radius: .3rem; cursor: text; }
+.editavel:hover, .editavel:focus-visible { background: #fff4ec; outline: 1px dashed var(--laranja); }
+.editando { position: relative; display: block; max-width: 34rem; }
+.editando-campo { width: 100%; box-sizing: border-box; padding: .45rem .6rem; font-size: 1rem; border: 1px solid var(--laranja); border-radius: .4rem; font-family: inherit; background: #fff; }
+.salvar-flutuante { position: absolute; top: 0; left: calc(100% + .5rem); margin: 0; padding: .4rem .8rem; background: var(--laranja); color: #fff; border: 0; border-radius: .4rem; font-size: .9rem; box-shadow: 0 2px 8px rgba(0,0,0,.2); cursor: pointer; white-space: nowrap; }
+.salvar-flutuante:disabled { opacity: .6; cursor: progress; }
+.erro-campo { display: block; margin-top: .3rem; color: #9b1c1c; font-size: .85rem; }
+
+.abas-fase { display: flex; flex-wrap: wrap; gap: .35rem; border-bottom: 1px solid var(--borda); margin-bottom: 1rem; }
+.aba-fase { margin: 0; padding: .55rem .9rem; display: inline-flex; align-items: center; gap: .4rem; background: transparent; color: var(--suave); border: 1px solid transparent; border-bottom: 0; border-radius: .45rem .45rem 0 0; font-size: .9rem; cursor: pointer; }
+.aba-fase:hover { background: #eef1f5; }
+.aba-fase.feita { color: #1d5e2b; }
+.aba-fase.futura { color: #8d96a1; }
+.aba-fase[aria-selected=true] { background: #fff; color: var(--texto); font-weight: 700; border-color: var(--borda); border-bottom: 3px solid var(--laranja); margin-bottom: -1px; }
+.painel-fase-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.painel-fase-topo h2 { margin-top: 0; }
+.cadeado { display: inline-flex; padding: .45rem; border-radius: 50%; }
+.cadeado.fechado { background: #fdecec; color: #9b1c1c; }
+.cadeado.aberto { background: #e9f3ea; color: #1d5e2b; }
+.painel-fase.bloqueada { opacity: .75; }
+.grupo-fase { border: 0; padding: 0; margin: 0; }
+.grupo-fase:disabled textarea, .grupo-fase:disabled button { cursor: not-allowed; opacity: .55; }
+.painel-fase h3 { margin: 1.3rem 0 .4rem; font-size: 1rem; }
+
+.trilho .em-breve { display: flex; align-items: center; gap: .9rem; padding: 1rem 1.3rem; color: #6f7883; border-left: 4px solid transparent; white-space: nowrap; cursor: not-allowed; }
+.trilho .em-breve span { opacity: 0; transition: opacity .12s; }
+.trilho-expandido .trilho .em-breve span { opacity: 1; }
+.trilho li:has(.em-breve):first-of-type { margin-top: 0; }
