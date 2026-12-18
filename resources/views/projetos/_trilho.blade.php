@@ -6,6 +6,7 @@
         ['chave' => 'gantt', 'rota' => 'projetos.gantt', 'icone' => 'grafico', 'rotulo' => 'Cronograma (Gantt)'],
         ['chave' => 'estrutura', 'rota' => 'projetos.estrutura', 'icone' => 'itens', 'rotulo' => 'Itens e estrutura'],
         ['chave' => 'subprojetos', 'rota' => 'projetos.subprojetos', 'icone' => 'ramificacao', 'rotulo' => 'Subprojetos'],
+        ['chave' => 'aprovacao', 'rota' => 'projetos.aprovacao', 'icone' => 'escudo', 'rotulo' => 'Fluxo de aprovação'],
         ['chave' => 'historico', 'rota' => 'projetos.historico', 'icone' => 'historico', 'rotulo' => 'Histórico'],
     ] as $componente)
         <li><a href="{{ route($componente['rota'], $projeto) }}" @class(['ativo' => $aba === $componente['chave']]) title="{{ $componente['rotulo'] }}" @if ($aba === $componente['chave']) aria-current="page" @endif>@include('layouts._icone', ['nome' => $componente['icone']])<span>{{ $componente['rotulo'] }}</span></a></li>

@@ -36,6 +36,12 @@
                 </div>
             @endif
 
+            @if ($n === $projeto->fase_atual && $n < \App\Models\Projeto::FASE_MAXIMA && \App\Services\AprovacaoEtapas::configurado($projeto))
+                @php($faltam = \App\Services\AprovacaoEtapas::pendentes($projeto))
+                <p class="atencao">Fluxo em etapas: @if ($faltam->isNotEmpty()) etapa {{ $faltam->min('etapa') }} aguardando {{ $faltam->map(fn ($f) => $f->usuario->name)->implode(', ') }}. @else todas as etapas aprovaram. @endif
+                    <a href="{{ route('projetos.aprovacao', $projeto) }}">Ver o fluxo</a></p>
+            @endif
+
             @can('projetos.aprovar_fase')
                 @if ($n === \App\Models\Projeto::FASE_MAXIMA)
                     <p class="vazio">Fase final: não há próxima aprovação.</p>

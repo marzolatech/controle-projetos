@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ConviteController;
 use App\Http\Controllers\Admin\EmpresaController;
 use App\Http\Controllers\Admin\UsuarioController;
+use App\Http\Controllers\AprovacaoController;
 use App\Http\Controllers\ConviteAceiteController;
 use App\Http\Controllers\Empresa\CargoController;
 use App\Http\Controllers\Empresa\DadosEmpresaController;
@@ -68,6 +69,9 @@ Route::middleware(['auth', 'conta-ativa', '2fa'])->group(function () {
         Route::post('{projeto}/dependencias', [GanttController::class, 'criarDependencia'])->middleware('can:projetos.editar')->name('dependencias.criar');
         Route::delete('{projeto}/dependencias/{dependencia}', [GanttController::class, 'removerDependencia'])->middleware('can:projetos.editar')->name('dependencias.remover');
         Route::post('{projeto}/linha-de-base', [GanttController::class, 'linhaDeBase'])->middleware('can:projetos.aprovar_fase')->name('linha-de-base');
+        Route::get('{projeto}/aprovacao', [AprovacaoController::class, 'index'])->middleware('can:projetos.ver')->name('aprovacao');
+        Route::post('{projeto}/aprovadores', [AprovacaoController::class, 'store'])->middleware('can:projetos.editar')->name('aprovadores.criar');
+        Route::delete('{projeto}/aprovadores/{aprovador}', [AprovacaoController::class, 'destroy'])->middleware('can:projetos.editar')->name('aprovadores.remover');
         Route::get('{projeto}/foto', [ProjetoController::class, 'foto'])->middleware('can:projetos.ver')->name('foto');
         Route::post('{projeto}/foto', [ProjetoController::class, 'salvarFoto'])->middleware(['can:projetos.editar', 'throttle:20,1'])->name('foto.salvar');
         Route::delete('{projeto}/foto', [ProjetoController::class, 'removerFoto'])->middleware('can:projetos.editar')->name('foto.remover');

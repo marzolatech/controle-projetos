@@ -7,6 +7,7 @@ use App\Models\Item;
 use App\Models\Projeto;
 use App\Models\ProjetoPortao;
 use App\Models\User;
+use App\Services\AprovacaoEtapas;
 use App\Services\Imagens;
 use App\Services\Sequencias;
 use App\Services\VinculosProjeto;
@@ -197,8 +198,21 @@ class ProjetoController extends Controller
             return back()->withErrors(['parecer' => 'Registre o parecer da aprovação de fase (mínimo de 10 caracteres).'])->withInput();
         }
 
+        // Fluxo em etapas (se o projeto tiver aprovadores): so quem esta na vez vota; a fase so muda quando
+        // a ultima etapa fecha (ou quando alguem devolve).
+        $usuario = $request->user();
+        $etapas = AprovacaoEtapas::configurado($projeto);
+        $meu = null;
+        if ($etapas) {
+            $meu = AprovacaoEtapas::pendentes($projeto)->firstWhere('user_id', $usuario->id);
+            if (! $meu) {
+                return back()->withErrors(['fase' => 'Você não é aprovador pendente da etapa atual deste projeto.']);
+            }
+        }
+        $muda = ! $etapas || ! $avanca || AprovacaoEtapas::finalizaCom($projeto, $usuario);
+
         // Subprojetos exigidos: obrigatorio bloqueia; aviso deixa seguir com justificativa; desligado ignora.
-        if ($avanca && $modo !== 'desligado' && ($pendencias = VinculosProjeto::pendencias($projeto, $para))) {
+        if ($avanca && $muda && $modo !== 'desligado' && ($pendencias = VinculosProjeto::pendencias($projeto, $para))) {
             $lista = implode('; ', $pendencias);
             if ($modo === 'obrigatorio') {
                 return back()->withErrors(['fase' => 'Avanço de fase bloqueado por subprojetos: '.$lista.'.']);
@@ -209,6 +223,19 @@ class ProjetoController extends Controller
             $parecer = '[Avançou com subprojetos pendentes: '.$lista.'] '.$parecer;
         }
 
+        if ($etapas) {
+            AprovacaoEtapas::votar($projeto, $usuario, $meu->etapa, $avanca ? 'aprovado' : 'devolvido', $parecer);
+            Auditoria::registrar('voto_de_fase', $projeto, ['codigo' => $projeto->codigo, 'fase' => $projeto->fase_atual, 'etapa' => $meu->etapa, 'decisao' => $avanca ? 'aprovado' : 'devolvido']);
+
+            if (! $muda) {
+                $faltam = AprovacaoEtapas::pendentes($projeto);
+                AprovacaoEtapas::avisarPendentes($projeto);
+                $quem = $faltam->map(fn ($f) => $f->usuario->name)->implode(', ');
+
+                return back()->with('status', 'Seu voto foi registrado. Falta aprovar: '.$quem.'.');
+            }
+        }
+
         $portao = new ProjetoPortao([]);
         $portao->empresa_id = $projeto->empresa_id;
         $portao->projeto_id = $projeto->id;
@@ -216,10 +243,11 @@ class ProjetoController extends Controller
         $portao->para_fase = $para;
         $portao->decisao = $avanca ? 'aprovado' : 'devolvido';
         $portao->parecer = $parecer ?: null;
-        $portao->decidido_por = $request->user()->id;
+        $portao->decidido_por = $usuario->id;
         $portao->save();
 
         $projeto->forceFill(['fase_atual' => $para])->save();
+        AprovacaoEtapas::novaRodada($projeto);
 
         Auditoria::registrar('portao_decidido', $projeto, [
             'codigo' => $projeto->codigo,
@@ -228,6 +256,10 @@ class ProjetoController extends Controller
             'decisao' => $portao->decisao,
             'parecer' => $portao->parecer,
         ]);
+
+        if ($etapas) {
+            AprovacaoEtapas::avisarPendentes($projeto);
+        }
 
         $aviso = $avanca && $modo === 'aviso' && $parecer === '' ? ' Sem parecer registrado (segmento em modo aviso).' : '';
 
