@@ -38,7 +38,7 @@ O administrador do sistema (Marzola Tech) gerencia empresas e convites e **não*
 
 ### 3.1 Projetos
 `projetos`: empresa, código (`PRJ-001`), nome, descrição, responsável, status (planejamento, em desenvolvimento, em industrialização, em produção, concluído, cancelado), fase atual (ver `06-fluxo-de-desenvolvimento.md`), datas planejadas e reais.
-`projeto_fases`: histórico de fases e portões (gates): quem aprovou, quando, parecer, pendências. Um projeto só avança de fase com o portão aprovado.
+`projeto_fases`: histórico de fases e aprovações de fase: quem aprovou, quando, parecer, pendências. Um projeto só avança de fase com a aprovação registrada.
 `projeto_itens`: vínculo entre projeto e itens (um item pode estar em mais de um projeto).
 
 ### 3.2 Itens (cadastro de peças e montagens)
@@ -99,7 +99,7 @@ Pacote de fabricação: a partir de uma revisão **liberada**, reúne os arquivo
 
 Para não prender o sistema a uma norma nem a um tipo de peça, as regras de conformidade são **configuráveis**:
 
-**Segmentos normativos (por empresa).** Cada segmento é um conjunto de controles ligado a uma referência, por exemplo: projeto e desenvolvimento (ISO 9001, 8.3), controle de mudanças (8.5.6), recursos de medição e calibração (7.1.5), manutenção de máquinas (7.1.3), gestão de configuração (ISO 10007), separação de funções na liberação, requisitos para eletrônica (IPC), portões de APQP, requisitos para produto regulado.
+**Segmentos normativos (por empresa).** Cada segmento é um conjunto de controles ligado a uma referência, por exemplo: projeto e desenvolvimento (ISO 9001, 8.3), controle de mudanças (8.5.6), recursos de medição e calibração (7.1.5), manutenção de máquinas (7.1.3), gestão de configuração (ISO 10007), separação de funções na liberação, requisitos para eletrônica (IPC), aprovações de fase de APQP, requisitos para produto regulado.
 Cada segmento tem três modos:
 - **Obrigatório:** o controle bloqueia a ação (por exemplo, impede liberar com calibração vencida).
 - **Aviso:** o sistema alerta e deixa seguir, registrando que seguiu com o alerta.
@@ -131,7 +131,7 @@ Tabelas (já implementadas): `cargos` (empresa, nome, descrição, `administrado
 
 ## 6. Ordem de construção
 
-Situação: o passo 1 está dividido. Cadastro de projetos, itens e revisões com liberação, portões e regras por segmento já foi feito (D33 a D37). Anexos com upload seguro é a próxima fatia.
+Situação: o passo 1 está dividido. Cadastro de projetos, itens e revisões com liberação, aprovações de fase e regras por segmento já foi feito (D33 a D37). Anexos com upload seguro é a próxima fatia.
 
 1. Cargos e permissões, segmentos normativos (configuração), perfis de requisitos, projetos, itens, revisões e anexos com upload seguro. A base de permissões e de regras vem primeiro porque todo o resto passa por ela.
 2. Cadastros de ferramentas, máquinas e processos, com calibração e manutenção.
@@ -140,6 +140,6 @@ Situação: o passo 1 está dividido. Cadastro de projetos, itens e revisões co
 5. Pacote de fabricação e links externos.
 6. Importação por Excel e CSV (itens, estruturas, ferramentas, máquinas) com modelos e prévia de erros.
 7. Documentos em PDF e Word (lista de materiais, roteiro impresso, folha de revisão).
-8. Pedidos de mudança e portões de projeto com aprovação.
+8. Pedidos de mudança e aprovações de fase de projeto.
 
 Cada passo entra com testes (inclusive de isolamento entre empresas) e passa pela homologação antes do próximo. Dados reais só entram depois da migração para servidor dedicado.

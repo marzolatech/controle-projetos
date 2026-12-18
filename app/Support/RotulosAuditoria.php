@@ -10,7 +10,7 @@ class RotulosAuditoria
         'logout' => 'Saiu do sistema',
         'projeto_criado' => 'Projeto criado',
         'projeto_editado' => 'Projeto editado',
-        'portao_decidido' => 'Portão de projeto decidido',
+        'portao_decidido' => 'Aprovação de fase do projeto decidida',
         'projeto_item_vinculado' => 'Item vinculado a projeto',
         'projeto_item_desvinculado' => 'Item removido de projeto',
         'item_criado' => 'Item criado',

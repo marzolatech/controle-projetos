@@ -18,28 +18,28 @@
     </ol>
     @if ($pendenciasDoPortao)
         <div class="painel-card" role="alert">
-            <p class="secao">Portão retido por subprojetos</p>
+            <p class="secao">Avanço de fase retido por subprojetos</p>
             <ul>@foreach ($pendenciasDoPortao as $pendencia)<li>{{ $pendencia }}</li>@endforeach</ul>
             <p class="vazio">
-                @if ($modo === 'obrigatorio') O segmento está obrigatório: o portão só avança quando os subprojetos atingirem a fase exigida.
+                @if ($modo === 'obrigatorio') O segmento está obrigatório: o projeto só avança de fase quando os subprojetos atingirem a fase exigida.
                 @elseif ($modo === 'aviso') O segmento está em aviso: avançar exige justificativa no parecer.
                 @else O segmento está desligado: as pendências são apenas informativas. @endif
             </p>
         </div>
     @endif
     @can('projetos.aprovar_fase')
-        <form method="POST" action="{{ route('projetos.portao', $projeto) }}">
+        <form method="POST" action="{{ route('projetos.fase', $projeto) }}">
             @csrf
-            <label for="parecer">Parecer do portão
+            <label for="parecer">Parecer da aprovação de fase
                 @if ($modo === 'obrigatorio') (obrigatório) @elseif ($modo === 'aviso') (recomendado) @else (opcional) @endif
             </label>
             <textarea id="parecer" name="parecer" rows="3" maxlength="2000">{{ old('parecer') }}</textarea>
-            <button type="submit" name="decisao" value="aprovar">Aprovar portão e avançar</button>
+            <button type="submit" name="decisao" value="aprovar">Aprovar e avançar de fase</button>
             <button type="submit" name="decisao" value="devolver" class="secundario">Devolver (exige parecer)</button>
         </form>
     @endcan
 
-    <h3>Histórico de portões</h3>
+    <h3>Histórico de aprovações de fase</h3>
     <table>
         <thead><tr><th>Quando</th><th>Decisão</th><th>Fases</th><th>Por</th><th>Parecer</th></tr></thead>
         <tbody>
@@ -52,14 +52,14 @@
                 <td>{{ $portao->parecer ?? '-' }}</td>
             </tr>
         @empty
-            <tr><td colspan="5">Nenhum portão decidido ainda.</td></tr>
+            <tr><td colspan="5">Nenhuma aprovação de fase registrada ainda.</td></tr>
         @endforelse
         </tbody>
     </table>
 
     <h2>Subprojetos exigidos</h2>
     <table>
-        <thead><tr><th>Subprojeto</th><th>Fase atual</th><th>Exigido para o portão</th><th>Situação</th><th></th></tr></thead>
+        <thead><tr><th>Subprojeto</th><th>Fase atual</th><th>Exigido para avançar</th><th>Situação</th><th></th></tr></thead>
         <tbody>
         @forelse ($projeto->vinculos as $vinculo)
             <tr>

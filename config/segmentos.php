@@ -18,7 +18,7 @@ return [
         'projeto_desenvolvimento' => [
             'nome' => 'Projeto e desenvolvimento',
             'referencia' => 'ISO 9001:2015, 8.3',
-            'descricao' => 'Fases e portões, análise crítica, verificação e validação com evidências.',
+            'descricao' => 'Fases com aprovação, análise crítica, verificação e validação com evidências.',
             'padrao' => 'aviso',
         ],
         'controle_mudancas' => [

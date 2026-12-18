@@ -1,12 +1,12 @@
 # 06 · Fluxo de desenvolvimento de produto
 
-Este documento descreve **como a engenharia trabalha** dentro do sistema: fases, portões, papéis e registros. É um guia de processo, adaptável por empresa. Ele **não substitui** as normas citadas nem consultoria de certificação; confira sempre a edição vigente de cada norma.
+Este documento descreve **como a engenharia trabalha** dentro do sistema: fases, aprovações de fase, papéis e registros. É um guia de processo, adaptável por empresa. Ele **não substitui** as normas citadas nem consultoria de certificação; confira sempre a edição vigente de cada norma.
 
 ## 1. Base normativa (referências, não exigências obrigatórias)
 
 | Tema | Referência | Como o sistema apoia |
 |---|---|---|
-| Projeto e desenvolvimento | **ISO 9001:2015, cláusula 8.3** (planejamento, entradas, controles, saídas, mudanças) | Fases e portões, revisões críticas registradas, verificação e validação com evidências |
+| Projeto e desenvolvimento | **ISO 9001:2015, cláusula 8.3** (planejamento, entradas, controles, saídas, mudanças) | Fases e aprovações de fase, revisões críticas registradas, verificação e validação com evidências |
 | Informação documentada | ISO 9001:2015, 7.5 | Controle de versões, aprovação, acesso restrito, retenção |
 | Identificação e rastreabilidade | ISO 9001:2015, 8.5.2 | Código único, revisão, hash, onde-usado |
 | Controle de mudanças | ISO 9001:2015, 8.5.6 e 8.3.6 | Revisão imutável, pedidos de mudança com análise de impacto |
@@ -18,7 +18,7 @@ Este documento descreve **como a engenharia trabalha** dentro do sistema: fases,
 | Desenho técnico e tolerâncias | ISO 128, ISO 1101, ISO 2768, ASME Y14.5 | Campo de norma e notas na revisão; desenhos como arquivos controlados |
 | Análise de risco do projeto e do processo | FMEA (IEC 60812): DFMEA e PFMEA | Anexos e características críticas no roteiro |
 | Eletrônica (se aplicável) | IPC-2221 (projeto de placas), IPC-A-610 e J-STD-001 (montagem e solda) | Tipos de arquivo (Gerber, BOM), critérios no plano de inspeção |
-| Fornecimento automotivo (se aplicável) | APQP e PPAP (AIAG) | Portões e evidências por fase |
+| Fornecimento automotivo (se aplicável) | APQP e PPAP (AIAG) | Aprovações de fase e evidências por fase |
 | Produto regulado (se aplicável) | Ex.: ISO 13485, IEC 62304, ISO 14971 | Exige processo próprio; levantar antes de usar o sistema como evidência |
 
 O sistema **registra e controla** o processo. A conformidade depende de a empresa executá-lo e de auditá-lo.
@@ -27,67 +27,67 @@ O sistema **registra e controla** o processo. A conformidade depende de a empres
 
 ```mermaid
 flowchart LR
-  F0[0 Requisitos] --> G0{{Portão 0}}
+  F0[0 Requisitos] --> G0{{Aprovação 0}}
   G0 --> F1[1 Planejamento]
-  F1 --> G1{{Portão 1}}
+  F1 --> G1{{Aprovação 1}}
   G1 --> F2[2 Conceito]
-  F2 --> G2{{Portão 2}}
+  F2 --> G2{{Aprovação 2}}
   G2 --> F3[3 Projeto detalhado]
-  F3 --> G3{{Portão 3}}
+  F3 --> G3{{Aprovação 3}}
   G3 --> F4[4 Verificação e protótipo]
-  F4 --> G4{{Portão 4}}
+  F4 --> G4{{Aprovação 4}}
   G4 --> F5[5 Validação]
-  F5 --> G5{{Portão 5}}
+  F5 --> G5{{Aprovação 5}}
   G5 --> F6[6 Industrialização]
-  F6 --> G6{{Portão 6 Liberação}}
+  F6 --> G6{{Aprovação 6 Liberação}}
   G6 --> F7[7 Produção e melhoria]
   F7 -. mudança .-> F3
 ```
 
-Um projeto só avança com o **portão aprovado** por um Aprovador. Falhas voltam para a fase anterior com registro do motivo.
+Um projeto só avança de fase com a **aprovação de fase registrada** por um Aprovador. Falhas voltam para a fase anterior com registro do motivo.
 
-## 3. Fases: entradas, atividades, saídas e portão
+## 3. Fases: entradas, atividades, saídas e aprovação de fase
 
 ### Fase 0 · Requisitos (entradas de projeto, 8.3.3)
 - **Atividades:** levantar requisitos funcionais, de desempenho, legais e normativos, de segurança, do cliente e de uso; definir restrições (custo-alvo, prazo, ambiente).
 - **Saídas:** documento de requisitos; lista de normas aplicáveis; riscos iniciais.
-- **Portão 0:** requisitos completos, sem conflito e verificáveis.
+- **Aprovação 0:** requisitos completos, sem conflito e verificáveis.
 - **No sistema:** projeto criado em *Planejamento*; requisitos anexados como documento controlado.
 
 ### Fase 1 · Planejamento (8.3.2)
 - **Atividades:** etapas, responsáveis, recursos, interfaces, critérios de aceitação, plano de verificação e de validação, plano de riscos.
 - **Saídas:** plano do projeto; matriz de responsabilidades.
-- **Portão 1:** plano aprovado.
+- **Aprovação 1:** plano aprovado.
 - **No sistema:** responsável, datas e fases do projeto; plano como anexo.
 
 ### Fase 2 · Conceito
 - **Atividades:** alternativas, seleção, estimativa de viabilidade, **DFMEA** inicial.
 - **Saídas:** conceito escolhido e justificativa; análise de riscos.
-- **Portão 2:** conceito aprovado, riscos aceitos ou tratados.
+- **Aprovação 2:** conceito aprovado, riscos aceitos ou tratados.
 
 ### Fase 3 · Projeto detalhado (saídas, 8.3.5)
 - **Atividades:** desenhos 2D, modelos 3D, esquemáticos e layout de placa, firmware, especificações, **estrutura (BOM)**, seleção de componentes e materiais; **DFM e DFA** (projeto para fabricação e montagem); tolerâncias.
 - **Saídas:** itens em rascunho com estrutura e arquivos; lista de características críticas.
-- **Portão 3:** análise crítica de projeto realizada (8.3.4), ata registrada.
+- **Aprovação 3:** análise crítica de projeto realizada (8.3.4), ata registrada.
 - **No sistema:** itens, revisões em rascunho, estrutura, arquivos versionados, ata anexada.
 
 ### Fase 4 · Verificação e protótipo (8.3.4)
 - **Pergunta:** *projetamos corretamente?* O projeto atende aos requisitos?
 - **Atividades:** simulações, protótipos, ensaios de bancada, medições, comparação com cada requisito.
 - **Saídas:** relatório de verificação com resultado por requisito; não conformidades tratadas.
-- **Portão 4:** todos os requisitos verificados ou desvios aprovados.
+- **Aprovação 4:** todos os requisitos verificados ou desvios aprovados.
 - **No sistema:** revisões *em revisão*; relatórios anexados; correções geram nova revisão.
 
 ### Fase 5 · Validação (8.3.4)
 - **Pergunta:** *projetamos a coisa certa?* O produto cumpre o uso pretendido?
 - **Atividades:** testes em condições reais ou simuladas, lote piloto, aceitação do cliente quando houver.
 - **Saídas:** relatório de validação; ajustes finais.
-- **Portão 5:** validação aprovada.
+- **Aprovação 5:** validação aprovada.
 
 ### Fase 6 · Industrialização
 - **Atividades:** **roteiros de fabricação**; definição de máquinas, ferramentas, dispositivos e instrumentos; **PFMEA** e plano de controle; instruções de trabalho; **inspeção do primeiro artigo**; capacidade do processo quando aplicável; qualificação de fornecedores de itens comprados (8.4).
 - **Saídas:** roteiros completos e liberáveis; recursos cadastrados e válidos (calibração e manutenção em dia); relatório do primeiro artigo.
-- **Portão 6 (liberação para produção):** revisões **liberadas** por Aprovador, com estrutura, roteiro e arquivos completos.
+- **Aprovação 6 (liberação para produção):** revisões **liberadas** por Aprovador, com estrutura, roteiro e arquivos completos.
 - **No sistema:** liberação da revisão A, geração do **pacote de fabricação**, compartilhamento com fornecedores por link auditado.
 
 ### Fase 7 · Produção e melhoria
@@ -99,7 +99,7 @@ Um projeto só avança com o **portão aprovado** por um Aprovador. Falhas volta
 
 | Papel | Responsabilidade | Perfil no sistema |
 |---|---|---|
-| Gerente do projeto | Plano, prazos, portões, comunicação | Aprovador |
+| Gerente do projeto | Plano, prazos, aprovações de fase, comunicação | Aprovador |
 | Engenharia (produto, eletrônica, software, processo) | Projeto, desenhos, estrutura, roteiros | Editor |
 | Responsável técnico / aprovador | Análise crítica, liberação, aprovação de mudanças | Aprovador |
 | Qualidade | Verificação, calibração, não conformidades, auditoria | Editor ou Aprovador |
@@ -120,7 +120,7 @@ Em empresas pequenas uma pessoa acumula papéis. A recomendação é manter, sem
 ## 6. Registros que o sistema gera (evidências)
 
 Cada ação abaixo entra na trilha de auditoria íntegra do sistema (D24):
-- aprovação de portões e quem aprovou;
+- aprovação das fases e quem aprovou;
 - criação, envio para revisão, liberação e obsolescência de revisões;
 - alterações de estrutura e de roteiro em rascunho;
 - upload e download de arquivos, com hash;

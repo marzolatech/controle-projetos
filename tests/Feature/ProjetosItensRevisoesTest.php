@@ -400,38 +400,38 @@ class ProjetosItensRevisoesTest extends TestCase
         $this->actingAs($usuario)->post('/projetos', ['nome' => 'P', 'responsavel_id' => $estranho->id])->assertSessionHasErrors('responsavel_id');
     }
 
-    public function test_portao_exige_parecer_quando_obrigatorio_e_registra_historico(): void
+    public function test_fase_exige_parecer_quando_obrigatorio_e_registra_historico(): void
     {
         $usuario = $this->usuario($this->empresa());
         $this->modo($usuario->empresa, 'projeto_desenvolvimento', 'obrigatorio');
         $this->actingAs($usuario)->post('/projetos', ['nome' => 'P']);
         $projeto = Projeto::firstOrFail();
 
-        $this->post("/projetos/{$projeto->id}/portao", ['decisao' => 'aprovar'])->assertSessionHasErrors('parecer');
+        $this->post("/projetos/{$projeto->id}/fase", ['decisao' => 'aprovar'])->assertSessionHasErrors('parecer');
         $this->assertSame(0, $projeto->fresh()->fase_atual);
 
-        $this->post("/projetos/{$projeto->id}/portao", ['decisao' => 'aprovar', 'parecer' => 'Requisitos aprovados pelo cliente.']);
+        $this->post("/projetos/{$projeto->id}/fase", ['decisao' => 'aprovar', 'parecer' => 'Requisitos aprovados pelo cliente.']);
         $this->assertSame(1, $projeto->fresh()->fase_atual);
         $this->assertSame(1, $projeto->portoes()->count());
         $this->assertTrue(Auditoria::where('acao', 'portao_decidido')->exists());
     }
 
-    public function test_portao_em_aviso_avanca_sem_parecer_mas_devolver_sempre_exige(): void
+    public function test_fase_em_aviso_avanca_sem_parecer_mas_devolver_sempre_exige(): void
     {
         $usuario = $this->usuario($this->empresa());
         $this->modo($usuario->empresa, 'projeto_desenvolvimento', 'aviso');
         $this->actingAs($usuario)->post('/projetos', ['nome' => 'P']);
         $projeto = Projeto::firstOrFail();
 
-        $this->post("/projetos/{$projeto->id}/portao", ['decisao' => 'aprovar']);
+        $this->post("/projetos/{$projeto->id}/fase", ['decisao' => 'aprovar']);
         $this->assertSame(1, $projeto->fresh()->fase_atual);
 
-        $this->post("/projetos/{$projeto->id}/portao", ['decisao' => 'devolver'])->assertSessionHasErrors('parecer');
-        $this->post("/projetos/{$projeto->id}/portao", ['decisao' => 'devolver', 'parecer' => 'Faltou análise de risco.']);
+        $this->post("/projetos/{$projeto->id}/fase", ['decisao' => 'devolver'])->assertSessionHasErrors('parecer');
+        $this->post("/projetos/{$projeto->id}/fase", ['decisao' => 'devolver', 'parecer' => 'Faltou análise de risco.']);
         $this->assertSame(0, $projeto->fresh()->fase_atual);
     }
 
-    public function test_portao_respeita_limites_e_permissao(): void
+    public function test_fase_respeita_limites_e_permissao(): void
     {
         $empresa = $this->empresa();
         $dono = $this->usuario($empresa);
@@ -439,10 +439,10 @@ class ProjetosItensRevisoesTest extends TestCase
         $this->actingAs($dono)->post('/projetos', ['nome' => 'P']);
         $projeto = Projeto::firstOrFail();
 
-        $this->post("/projetos/{$projeto->id}/portao", ['decisao' => 'devolver', 'parecer' => 'Já na primeira fase.'])->assertSessionHasErrors('portao');
+        $this->post("/projetos/{$projeto->id}/fase", ['decisao' => 'devolver', 'parecer' => 'Já na primeira fase.'])->assertSessionHasErrors('fase');
 
         $projetista = $this->usuario($empresa, 'Engenharia');
-        $this->actingAs($projetista)->post("/projetos/{$projeto->id}/portao", ['decisao' => 'aprovar'])->assertForbidden();
+        $this->actingAs($projetista)->post("/projetos/{$projeto->id}/fase", ['decisao' => 'aprovar'])->assertForbidden();
     }
 
     public function test_service_nao_apaga_primeira_revisao(): void

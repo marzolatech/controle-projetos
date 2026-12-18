@@ -77,7 +77,7 @@ class ProjetoController extends Controller
         return redirect()->route('projetos.show', $projeto)->with('status', 'Projeto atualizado.');
     }
 
-    public function portao(Request $request, Projeto $projeto): RedirectResponse
+    public function decidirFase(Request $request, Projeto $projeto): RedirectResponse
     {
         $dados = $request->validate([
             'decisao' => ['required', Rule::in(['aprovar', 'devolver'])],
@@ -90,19 +90,19 @@ class ProjetoController extends Controller
         $para = $projeto->fase_atual + ($avanca ? 1 : -1);
 
         if ($para < 0 || $para > Projeto::FASE_MAXIMA) {
-            return back()->withErrors(['portao' => $avanca ? 'O projeto já está na última fase.' : 'O projeto já está na primeira fase.']);
+            return back()->withErrors(['fase' => $avanca ? 'O projeto já está na última fase.' : 'O projeto já está na primeira fase.']);
         }
 
         // Devolver sempre exige o motivo; aprovar exige parecer quando o segmento e obrigatorio.
         if (($avanca && $modo === 'obrigatorio' || ! $avanca) && mb_strlen($parecer) < 10) {
-            return back()->withErrors(['parecer' => 'Registre o parecer do portão (mínimo de 10 caracteres).'])->withInput();
+            return back()->withErrors(['parecer' => 'Registre o parecer da aprovação de fase (mínimo de 10 caracteres).'])->withInput();
         }
 
         // Subprojetos exigidos: obrigatorio bloqueia; aviso deixa seguir com justificativa; desligado ignora.
         if ($avanca && $modo !== 'desligado' && ($pendencias = VinculosProjeto::pendencias($projeto, $para))) {
             $lista = implode('; ', $pendencias);
             if ($modo === 'obrigatorio') {
-                return back()->withErrors(['portao' => 'Portão bloqueado por subprojetos: '.$lista.'.']);
+                return back()->withErrors(['fase' => 'Avanço de fase bloqueado por subprojetos: '.$lista.'.']);
             }
             if (mb_strlen($parecer) < 10) {
                 return back()->withErrors(['parecer' => 'Há subprojetos pendentes ('.$lista.'). Para avançar mesmo assim, registre a justificativa no parecer (mínimo de 10 caracteres).'])->withInput();
@@ -132,7 +132,7 @@ class ProjetoController extends Controller
 
         $aviso = $avanca && $modo === 'aviso' && $parecer === '' ? ' Sem parecer registrado (segmento em modo aviso).' : '';
 
-        return back()->with('status', ($avanca ? 'Portão aprovado: fase "' : 'Projeto devolvido para a fase "').$projeto->nomeDaFase().'".'.$aviso);
+        return back()->with('status', ($avanca ? 'Fase aprovada: projeto agora na fase "' : 'Projeto devolvido para a fase "').$projeto->nomeDaFase().'".'.$aviso);
     }
 
     public function vincularItem(Request $request, Projeto $projeto): RedirectResponse
