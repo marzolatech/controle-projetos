@@ -34,6 +34,7 @@ class Navegacao
                 ['rotulo' => 'Meu perfil', 'icone' => 'usuario', 'rota' => 'perfil.edit', 'ativa' => ['perfil.*']],
                 ['rotulo' => 'Segurança (2FA)', 'icone' => 'escudo', 'rota' => 'seguranca.2fa', 'ativa' => ['seguranca.*']],
                 ['rotulo' => 'Segmentos normativos', 'icone' => 'norma', 'rota' => 'configuracoes.segmentos.index', 'ativa' => ['configuracoes.segmentos.*'], 'permissao' => 'configuracoes.ver'],
+                ['rotulo' => 'Campos do projeto', 'icone' => 'itens', 'rota' => 'configuracoes.campos.index', 'ativa' => ['configuracoes.campos.*'], 'permissao' => 'configuracoes.ver'],
                 ['rotulo' => 'Dados da empresa', 'icone' => 'empresa', 'rota' => 'configuracoes.empresa.edit', 'ativa' => ['configuracoes.empresa.*'], 'permissao' => 'configuracoes.ver'],
             ]],
         ];

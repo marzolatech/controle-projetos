@@ -3,7 +3,9 @@
 use App\Http\Controllers\Admin\ConviteController;
 use App\Http\Controllers\Admin\EmpresaController;
 use App\Http\Controllers\Admin\UsuarioController;
+use App\Http\Controllers\AprovacaoController;
 use App\Http\Controllers\ConviteAceiteController;
+use App\Http\Controllers\Empresa\CampoProjetoController;
 use App\Http\Controllers\Empresa\CargoController;
 use App\Http\Controllers\Empresa\DadosEmpresaController;
 use App\Http\Controllers\Empresa\EquipeController;
@@ -15,6 +17,7 @@ use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\ProjetoController;
 use App\Http\Controllers\RevisaoController;
 use App\Http\Controllers\TarefaController;
+use App\Http\Controllers\VisaoProjetoController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -53,6 +56,8 @@ Route::middleware(['auth', 'conta-ativa', '2fa'])->group(function () {
     // Projetos
     Route::prefix('projetos')->name('projetos.')->group(function () {
         Route::get('/', [ProjetoController::class, 'index'])->middleware('can:projetos.ver')->name('index');
+        Route::post('visoes', [VisaoProjetoController::class, 'store'])->middleware('can:projetos.ver')->name('visoes.criar');
+        Route::delete('visoes/{visao}', [VisaoProjetoController::class, 'destroy'])->middleware('can:projetos.ver')->name('visoes.remover');
         Route::get('novo', [ProjetoController::class, 'create'])->middleware('can:projetos.criar')->name('create');
         Route::post('/', [ProjetoController::class, 'store'])->middleware('can:projetos.criar')->name('store');
         Route::get('{projeto}', [ProjetoController::class, 'show'])->middleware('can:projetos.ver')->name('show');
@@ -68,9 +73,13 @@ Route::middleware(['auth', 'conta-ativa', '2fa'])->group(function () {
         Route::post('{projeto}/dependencias', [GanttController::class, 'criarDependencia'])->middleware('can:projetos.editar')->name('dependencias.criar');
         Route::delete('{projeto}/dependencias/{dependencia}', [GanttController::class, 'removerDependencia'])->middleware('can:projetos.editar')->name('dependencias.remover');
         Route::post('{projeto}/linha-de-base', [GanttController::class, 'linhaDeBase'])->middleware('can:projetos.aprovar_fase')->name('linha-de-base');
+        Route::get('{projeto}/aprovacao', [AprovacaoController::class, 'index'])->middleware('can:projetos.ver')->name('aprovacao');
+        Route::post('{projeto}/aprovadores', [AprovacaoController::class, 'store'])->middleware('can:projetos.editar')->name('aprovadores.criar');
+        Route::delete('{projeto}/aprovadores/{aprovador}', [AprovacaoController::class, 'destroy'])->middleware('can:projetos.editar')->name('aprovadores.remover');
         Route::get('{projeto}/foto', [ProjetoController::class, 'foto'])->middleware('can:projetos.ver')->name('foto');
         Route::post('{projeto}/foto', [ProjetoController::class, 'salvarFoto'])->middleware(['can:projetos.editar', 'throttle:20,1'])->name('foto.salvar');
         Route::delete('{projeto}/foto', [ProjetoController::class, 'removerFoto'])->middleware('can:projetos.editar')->name('foto.remover');
+        Route::patch('{projeto}/campos-extras/{campo}', [ProjetoController::class, 'campoExtra'])->middleware(['can:projetos.editar', 'throttle:120,1'])->name('campo-extra');
         Route::patch('{projeto}/campos/{campo}', [ProjetoController::class, 'campo'])->middleware(['can:projetos.editar', 'throttle:120,1'])->name('campo');
         Route::get('{projeto}/editar', [ProjetoController::class, 'edit'])->middleware('can:projetos.editar')->name('edit');
         Route::put('{projeto}', [ProjetoController::class, 'update'])->middleware('can:projetos.editar')->name('update');
@@ -126,6 +135,9 @@ Route::middleware(['auth', 'conta-ativa', '2fa'])->group(function () {
     Route::prefix('configuracoes')->name('configuracoes.')->group(function () {
         Route::get('empresa', [DadosEmpresaController::class, 'edit'])->middleware('can:configuracoes.ver')->name('empresa.edit');
         Route::post('empresa', [DadosEmpresaController::class, 'update'])->middleware(['can:configuracoes.alterar', 'throttle:10,1'])->name('empresa.update');
+        Route::get('campos-projeto', [CampoProjetoController::class, 'index'])->middleware('can:configuracoes.ver')->name('campos.index');
+        Route::post('campos-projeto', [CampoProjetoController::class, 'store'])->middleware(['can:configuracoes.alterar', 'throttle:20,1'])->name('campos.store');
+        Route::put('campos-projeto/{campo}', [CampoProjetoController::class, 'update'])->middleware(['can:configuracoes.alterar', 'throttle:20,1'])->name('campos.update');
         Route::get('segmentos', [SegmentoController::class, 'index'])->middleware('can:configuracoes.ver')->name('segmentos.index');
         Route::put('segmentos/{segmento}', [SegmentoController::class, 'update'])->middleware(['can:configuracoes.alterar', 'throttle:10,1'])->name('segmentos.update');
     });

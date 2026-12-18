@@ -38,6 +38,14 @@
             <dd>@include('projetos._editavel', ['campo' => 'inicio_previsto', 'tipo' => 'data', 'valor' => $projeto->inicio_previsto?->format('Y-m-d'), 'exibicao' => $projeto->inicio_previsto?->format('d/m/Y')])</dd>
             <dt>Fim previsto</dt>
             <dd>@include('projetos._editavel', ['campo' => 'fim_previsto', 'tipo' => 'data', 'valor' => $projeto->fim_previsto?->format('Y-m-d'), 'exibicao' => $projeto->fim_previsto?->format('d/m/Y')])</dd>
+            @foreach ($camposExtras as $c)
+                @php
+                    $v = $valoresExtras[$c->id] ?? null;
+                    $opcoesCampo = collect($c->escolhas())->map(fn ($texto, $valor) => ['valor' => (string) $valor, 'texto' => $texto])->prepend(['valor' => '', 'texto' => '— nenhum —'])->values();
+                @endphp
+                <dt>{{ $c->nome }}</dt>
+                <dd>@include('projetos._editavel', ['campo' => 'extra-'.$c->id, 'url' => route('projetos.campo-extra', [$projeto, $c]), 'tipo' => match ($c->tipo) { 'data' => 'data', 'lista', 'sim_nao' => 'selecao', default => 'texto' }, 'valor' => $v, 'exibicao' => $c->exibir($v), 'opcoes' => in_array($c->tipo, ['lista', 'sim_nao']) ? $opcoesCampo : null])</dd>
+            @endforeach
         </dl>
     </section>
 

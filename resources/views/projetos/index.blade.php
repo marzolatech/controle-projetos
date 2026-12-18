@@ -14,6 +14,54 @@
 @endsection
 @section('conteudo')
     @include('_mensagens')
+    <section class="painel-card filtros-projetos">
+        <form method="GET" action="{{ route('projetos.index') }}" class="filtros-linha">
+            <div class="filtro"><label for="f-q">Buscar</label><input id="f-q" type="search" name="q" value="{{ $filtros['q'] ?? '' }}" maxlength="100" placeholder="Código ou nome"></div>
+            <div class="filtro"><label for="f-fase">Fase</label>
+                <select id="f-fase" name="fase"><option value="">Todas</option>@foreach (config('engenharia.fases') as $n => $nome)<option value="{{ $n }}" @selected(($filtros['fase'] ?? null) === $n)>{{ $n }} · {{ $nome }}</option>@endforeach</select></div>
+            <div class="filtro"><label for="f-resp">Responsável</label>
+                <select id="f-resp" name="responsavel"><option value="">Todos</option>@foreach ($usuarios as $u)<option value="{{ $u->id }}" @selected(($filtros['responsavel'] ?? null) === $u->id)>{{ $u->name }}</option>@endforeach</select></div>
+            @foreach ($campos as $c)
+                @php $atual = $filtros['cp'][$c->id] ?? ''; @endphp
+                <div class="filtro"><label for="f-cp-{{ $c->id }}">{{ $c->nome }}</label>
+                    @if (in_array($c->tipo, ['lista', 'sim_nao']))
+                        <select id="f-cp-{{ $c->id }}" name="cp[{{ $c->id }}]"><option value="">Todos</option>@foreach ($c->escolhas() as $valor => $texto)<option value="{{ $valor }}" @selected((string) $atual === (string) $valor)>{{ $texto }}</option>@endforeach</select>
+                    @else
+                        <input id="f-cp-{{ $c->id }}" type="{{ $c->tipo === 'data' ? 'date' : 'text' }}" name="cp[{{ $c->id }}]" value="{{ $atual }}" maxlength="100">
+                    @endif
+                </div>
+            @endforeach
+            <div class="filtro filtro-botoes"><button type="submit">Filtrar</button>@if ($filtrando)<a href="{{ route('projetos.index') }}">Limpar</a>@endif</div>
+        </form>
+
+        @if ($errors->has('visao'))<div class="erro" role="alert">{{ $errors->first('visao') }}</div>@endif
+        <div class="visoes">
+            <strong>Visões:</strong>
+            @forelse ($visoes as $v)
+                <span class="visao @if ($visaoAtual?->id === $v->id) ativa @endif">
+                    <a href="{{ route('projetos.index', ['visao' => $v->id]) }}">{{ $v->nome }}@if ($v->compartilhada) <small>(empresa)</small>@endif</a>
+                    @if ($v->user_id === auth()->id() || ($v->compartilhada && auth()->user()->can('configuracoes.alterar')))
+                        <form method="POST" action="{{ route('projetos.visoes.remover', $v) }}" class="linha">@csrf @method('DELETE')<button type="submit" class="secundario" aria-label="Remover a visão {{ $v->nome }}">×</button></form>
+                    @endif
+                </span>
+            @empty
+                <span class="vazio">nenhuma salva ainda</span>
+            @endforelse
+        </div>
+        @if ($filtrando && ! $visaoAtual)
+            <form method="POST" action="{{ route('projetos.visoes.criar') }}" class="filtros-linha">
+                @csrf
+                @if ($filtros['q'])<input type="hidden" name="filtros[q]" value="{{ $filtros['q'] }}">@endif
+                @if ($filtros['fase'] !== null)<input type="hidden" name="filtros[fase]" value="{{ $filtros['fase'] }}">@endif
+                @if ($filtros['responsavel'])<input type="hidden" name="filtros[responsavel]" value="{{ $filtros['responsavel'] }}">@endif
+                @foreach ($filtros['cp'] as $id => $valor)<input type="hidden" name="filtros[cp][{{ $id }}]" value="{{ $valor }}">@endforeach
+                <div class="filtro"><label for="v-nome">Salvar estes filtros como visão</label><input id="v-nome" name="nome" maxlength="60" required placeholder="Nome da visão"></div>
+                @can('projetos.editar')<label class="opcao"><input type="checkbox" name="compartilhada" value="1"> Compartilhar com a empresa</label>@endcan
+                <div class="filtro filtro-botoes"><button type="submit" class="secundario">Salvar visão</button></div>
+            </form>
+        @endif
+    </section>
+
     <div id="lista-projetos" class="visao-lista">
         <section class="painel-card tabela-projetos">
             <table>

@@ -20,7 +20,7 @@ class Projeto extends Model
 
     protected function casts(): array
     {
-        return ['inicio_previsto' => 'date', 'fim_previsto' => 'date', 'linha_de_base_em' => 'datetime'];
+        return ['inicio_previsto' => 'date', 'fim_previsto' => 'date', 'linha_de_base_em' => 'datetime', 'aprovacao_iniciada_em' => 'datetime'];
     }
 
     public function responsavel(): BelongsTo
@@ -43,6 +43,11 @@ class Projeto extends Model
     public function vinculadoA(): HasMany
     {
         return $this->hasMany(ProjetoVinculo::class, 'subprojeto_id');
+    }
+
+    public function valoresExtras(): HasMany
+    {
+        return $this->hasMany(ProjetoCampoValor::class, 'projeto_id');
     }
 
     public function tarefas(): HasMany
