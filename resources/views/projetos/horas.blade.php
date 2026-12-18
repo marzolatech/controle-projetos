@@ -5,11 +5,11 @@
     @include('projetos._trilho', ['aba' => 'horas'])
 @endsection
 @section('acoes-topo')
-    <nav class="escalas" aria-label="Mês">
-        <a href="{{ route('projetos.horas', [$projeto, 'mes' => $mes->copy()->subMonth()->format('Y-m')]) }}">← Anterior</a>
-        <a href="{{ route('projetos.horas', [$projeto, 'mes' => $mes->format('Y-m')]) }}" class="ativo">{{ $mes->translatedFormat('F/Y') }}</a>
-        <a href="{{ route('projetos.horas', [$projeto, 'mes' => $mes->copy()->addMonth()->format('Y-m')]) }}">Próximo →</a>
-    </nav>
+    @include('projetos._navegacao_mes', [
+        'anterior' => route('projetos.horas', [$projeto, 'mes' => $mes->copy()->subMonth()->format('Y-m')]),
+        'proximo' => route('projetos.horas', [$projeto, 'mes' => $mes->copy()->addMonth()->format('Y-m')]),
+        'rotulo' => $mes->translatedFormat('F/Y'),
+    ])
 @endsection
 @section('conteudo')
     @include('_mensagens')
@@ -17,6 +17,20 @@
         $total = $registros->sum('minutos');
         $formatar = fn ($m) => \App\Models\ProjetoHora::formatar((int) $m);
     @endphp
+    @can('projetos.editar')
+        <section class="painel-card">
+            <h2 class="secao">Apontar horas</h2>
+            @if ($errors->any())<div class="erro" role="alert">{{ $errors->first() }}</div>@endif
+            <form method="POST" action="{{ route('projetos.horas.criar', $projeto) }}" class="filtros-linha formulario-linha">
+                @csrf
+                <div class="filtro"><label for="h-data">Data</label><input id="h-data" name="data" type="date" value="{{ old('data', now()->format('Y-m-d')) }}" max="{{ now()->format('Y-m-d') }}" required></div>
+                <div class="filtro"><label for="h-dur">Duração <small>(1:30 ou 1,5)</small></label><input id="h-dur" name="duracao" type="text" inputmode="decimal" value="{{ old('duracao') }}" required maxlength="5" class="campo-curto"></div>
+                <div class="filtro"><label for="h-tarefa">Tarefa</label><select id="h-tarefa" name="tarefa_id"><option value="">Sem tarefa</option>@foreach ($tarefas as $t)<option value="{{ $t->id }}" @selected((int) old('tarefa_id') === $t->id)>{{ $t->titulo }}</option>@endforeach</select></div>
+                <div class="filtro filtro-cresce"><label for="h-desc">O que foi feito</label><input id="h-desc" name="descricao" type="text" maxlength="255" value="{{ old('descricao') }}"></div>
+                <div class="filtro filtro-botoes"><button type="submit">Apontar</button></div>
+            </form>
+        </section>
+    @endcan
     <div class="grade-duas">
         <section class="painel-card">
             <h2 class="secao">Total do mês: {{ $formatar($total) }}</h2>
@@ -30,24 +44,6 @@
             </table>
         </section>
 
-        @can('projetos.editar')
-            <section class="painel-card">
-                <h2 class="secao">Apontar horas</h2>
-                @if ($errors->any())<div class="erro" role="alert">{{ $errors->first() }}</div>@endif
-                <form method="POST" action="{{ route('projetos.horas.criar', $projeto) }}">
-                    @csrf
-                    <label for="h-data">Data</label>
-                    <input id="h-data" name="data" type="date" value="{{ old('data', now()->format('Y-m-d')) }}" max="{{ now()->format('Y-m-d') }}" required>
-                    <label for="h-dur">Duração (1:30 ou 1,5)</label>
-                    <input id="h-dur" name="duracao" type="text" inputmode="decimal" value="{{ old('duracao') }}" required maxlength="5">
-                    <label for="h-tarefa">Tarefa (opcional)</label>
-                    <select id="h-tarefa" name="tarefa_id"><option value="">Sem tarefa</option>@foreach ($tarefas as $t)<option value="{{ $t->id }}" @selected((int) old('tarefa_id') === $t->id)>{{ $t->titulo }}</option>@endforeach</select>
-                    <label for="h-desc">O que foi feito (opcional)</label>
-                    <input id="h-desc" name="descricao" type="text" maxlength="255" value="{{ old('descricao') }}">
-                    <button type="submit">Apontar</button>
-                </form>
-            </section>
-        @endcan
     </div>
 
     <section class="painel-card">

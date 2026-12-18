@@ -27,6 +27,14 @@ use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
 
+// Css/js com versao no caminho (ver App\Support\Assets). Em producao o .htaccess atende antes; esta rota cobre o servidor embutido do PHP.
+Route::get('/v{versao}/{caminho}', function (string $versao, string $caminho) {
+    $arquivo = public_path($caminho);
+    abort_unless(is_file($arquivo), 404);
+
+    return response()->file($arquivo, ['Content-Type' => str_ends_with($caminho, '.css') ? 'text/css; charset=UTF-8' : 'application/javascript; charset=UTF-8']);
+})->where(['versao' => '[0-9a-f]{8}', 'caminho' => '(css|js)/[A-Za-z0-9._-]+\.(css|js)'])->name('assets.versionado');
+
 // Aceite de convite (link com validade, uso unico).
 Route::middleware(['guest', 'throttle:10,1'])->group(function () {
     Route::get('/convite/{token}', [ConviteAceiteController::class, 'mostrar'])->name('convite.mostrar');

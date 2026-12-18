@@ -66,15 +66,12 @@
             @if ($candidatos->isEmpty())
                 <p class="vazio">Ninguém mais da empresa tem a permissão "Aprovar fases". Dê essa permissão a um cargo em Equipe para incluir a pessoa aqui.</p>
             @else
-                <form method="POST" action="{{ route('projetos.aprovadores.criar', $projeto) }}">
+                <form method="POST" action="{{ route('projetos.aprovadores.criar', $projeto) }}" class="filtros-linha formulario-linha">
                     @csrf
-                    <label for="aprov-user">Pessoa</label>
-                    <select id="aprov-user" name="user_id">@foreach ($candidatos as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</select>
-                    <label for="aprov-etapa">Etapa (mesmo número = em paralelo)</label>
-                    <input id="aprov-etapa" name="etapa" type="number" min="1" max="10" value="{{ ($aprovadores->max('etapa') ?? 0) ?: 1 }}">
-                    <label for="aprov-prazo">Prazo em dias para votar (opcional)</label>
-                    <input id="aprov-prazo" name="prazo_dias" type="number" min="1" max="90">
-                    <button type="submit">Adicionar</button>
+                    <div class="filtro"><label for="aprov-user">Pessoa</label><select id="aprov-user" name="user_id">@foreach ($candidatos as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</select></div>
+                    <div class="filtro"><label for="aprov-etapa">Etapa <small>(mesmo número = em paralelo)</small></label><input id="aprov-etapa" name="etapa" type="number" min="1" max="10" value="{{ ($aprovadores->max('etapa') ?? 0) ?: 1 }}" class="campo-curto"></div>
+                    <div class="filtro"><label for="aprov-prazo">Prazo <small>(dias, opcional)</small></label><input id="aprov-prazo" name="prazo_dias" type="number" min="1" max="90" class="campo-curto"></div>
+                    <div class="filtro filtro-botoes"><button type="submit">Adicionar</button></div>
                 </form>
             @endif
         </section>
