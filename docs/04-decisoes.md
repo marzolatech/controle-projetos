@@ -149,3 +149,19 @@ Nota: certificação ISO só é concedida por organismo certificador acreditado.
 - **Subprojetos** aparecem como linhas recolhíveis (recolhidos por padrão, até 3 níveis); o link ▸/▾ alterna sem recarregar o conteúdo salvo. Barra-resumo vem das datas das tarefas do subprojeto.
 - Pendente: arrastar barras para mudar datas; os quatro tipos de dependência do MS Project.
 - Requer migração (`projeto_tarefa_dependencias`, `base_inicio/base_fim`, `linha_de_base_*`): backup manual antes do deploy.
+
+## D51 - Aprovação de fase em etapas, prazos e lembretes
+
+- Cada projeto pode ter um **fluxo de aprovadores**: pessoas na mesma etapa aprovam em paralelo (todas precisam aprovar); etapas em ordem crescente são sequenciais. Só quem está na vez vota. Qualquer aprovador da etapa atual pode **devolver** a fase. Só entra no fluxo quem tem a permissão "Aprovar fases".
+- A fase só muda quando a última etapa fecha. Cada mudança de fase (aprovada ou devolvida) abre uma **rodada** nova de votos; os votos ficam registrados e na auditoria (`voto_de_fase`).
+- Sem aprovadores cadastrados, vale a regra simples de antes (uma pessoa com a permissão decide). Com fluxo, ninguém decide por fora dele: para mudar, edita-se o fluxo (auditado).
+- **Prazo** em dias por aprovador, contado do início da etapa. A tela mostra "atrasado".
+- **Lembretes por e-mail** (só com `EMAIL_ATIVO=true`): aviso quando a vez chega e um por dia se atrasar, só com o código do projeto. Comando `projetos:lembrar-aprovacoes`, agendado diariamente às 08:00 (Brasília). Na Locaweb precisa de um cron chamando `php8.4 artisan schedule:run` a cada minuto.
+- Requer migração (`projeto_aprovadores`, `projeto_votos`, colunas em `projetos`).
+
+## D52 - Campos personalizados e visões salvas
+
+- Cada empresa cria até 20 campos extras para projetos (texto, número, data, lista de opções, sim/não) em Configurações > Campos do projeto. O tipo não muda depois; arquivar esconde o campo sem apagar valores.
+- Aparecem na ficha do projeto, editáveis com um clique (mesma edição direta dos campos fixos), e viram filtros na lista.
+- A lista de projetos filtra por texto (código ou nome), fase, responsável e campos extras. **Visões salvas** guardam um conjunto de filtros com um nome: pessoais, ou compartilhadas com a empresa por quem pode editar projetos. Quem criou remove; administrador remove as compartilhadas.
+- Requer migração (`campos_projeto`, `projeto_campo_valores`, `visoes_projeto`).

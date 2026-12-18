@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Auditoria;
+use App\Models\CampoProjeto;
 use App\Models\Item;
 use App\Models\Projeto;
+use App\Models\ProjetoCampoValor;
 use App\Models\ProjetoPortao;
 use App\Models\User;
+use App\Models\VisaoProjeto;
 use App\Services\AprovacaoEtapas;
 use App\Services\Imagens;
 use App\Services\Sequencias;
@@ -22,10 +25,59 @@ class ProjetoController extends Controller
 {
     public function index(Request $request): View
     {
+        $visao = null;
+        if ($request->filled('visao')) {
+            $visao = VisaoProjeto::where('id', (int) $request->query('visao'))
+                ->where(fn ($q) => $q->where('user_id', $request->user()->id)->orWhere('compartilhada', true))->first();
+        }
+        $campos = CampoProjeto::where('ativo', true)->orderBy('ordem')->get();
+        $filtros = $visao ? $visao->filtros : self::filtrosDe($request->query(), $campos);
+
+        $projetos = Projeto::with('responsavel')->orderBy('codigo')
+            ->when($filtros['q'] ?? null, fn ($q, $t) => $q->where(fn ($w) => $w->where('nome', 'like', '%'.addcslashes($t, '%_\\').'%')->orWhere('codigo', 'like', '%'.addcslashes($t, '%_\\').'%')))
+            ->when(isset($filtros['fase']), fn ($q) => $q->where('fase_atual', $filtros['fase']))
+            ->when($filtros['responsavel'] ?? null, fn ($q, $r) => $q->where('responsavel_id', $r));
+        foreach ($filtros['cp'] ?? [] as $campoId => $valor) {
+            $campo = $campos->firstWhere('id', $campoId);
+            if (! $campo) {
+                continue;
+            }
+            $projetos->whereHas('valoresExtras', fn ($w) => $w->where('campo_id', $campoId)
+                ->when($campo->tipo === 'texto', fn ($x) => $x->where('valor', 'like', '%'.addcslashes($valor, '%_\\').'%'), fn ($x) => $x->where('valor', $valor)));
+        }
+
         return view('projetos.index', [
-            'projetos' => Projeto::with('responsavel')->orderBy('codigo')->get(),
+            'projetos' => $projetos->get(),
             'usuarios' => $this->usuarios($request),
+            'campos' => $campos,
+            'filtros' => $filtros,
+            'filtrando' => (bool) array_filter($filtros, fn ($v) => $v !== null && $v !== [] && $v !== ''),
+            'visaoAtual' => $visao,
+            'visoes' => VisaoProjeto::where(fn ($q) => $q->where('user_id', $request->user()->id)->orWhere('compartilhada', true))->orderBy('nome')->get(),
         ]);
+    }
+
+    /**
+     * Limpa os filtros vindos da URL ou do formulario: so valores conhecidos passam.
+     *
+     * @param  array<string, mixed>  $entrada
+     * @return array{q: ?string, fase: ?int, responsavel: ?int, cp: array<int, string>}
+     */
+    public static function filtrosDe(array $entrada, $campos): array
+    {
+        $q = isset($entrada['q']) && is_string($entrada['q']) ? mb_substr(trim($entrada['q']), 0, 100) : null;
+        $fase = isset($entrada['fase']) && is_scalar($entrada['fase']) && ctype_digit((string) $entrada['fase']) && (int) $entrada['fase'] <= Projeto::FASE_MAXIMA ? (int) $entrada['fase'] : null;
+        $resp = isset($entrada['responsavel']) && is_scalar($entrada['responsavel']) && ctype_digit((string) $entrada['responsavel']) ? (int) $entrada['responsavel'] : null;
+
+        $cp = [];
+        foreach ((is_array($entrada['cp'] ?? null) ? $entrada['cp'] : []) as $id => $valor) {
+            if (! is_scalar($valor) || trim((string) $valor) === '' || ! $campos->contains('id', (int) $id)) {
+                continue;
+            }
+            $cp[(int) $id] = mb_substr(trim((string) $valor), 0, 100);
+        }
+
+        return ['q' => $q ?: null, 'fase' => $fase, 'responsavel' => $resp, 'cp' => $cp];
     }
 
     public function create(Request $request): View
@@ -85,7 +137,39 @@ class ProjetoController extends Controller
         return [
             'projeto' => $projeto->load('responsavel', 'itens.revisoes', 'portoes.decididoPor', 'vinculos.subprojeto', 'vinculadoA.projeto'),
             'usuarios' => $this->usuarios($request),
+            'camposExtras' => CampoProjeto::where('ativo', true)->orderBy('ordem')->get(),
+            'valoresExtras' => $projeto->valoresExtras()->pluck('valor', 'campo_id'),
         ];
+    }
+
+    /** Edicao direta de um campo personalizado da empresa. */
+    public function campoExtra(Request $request, Projeto $projeto, CampoProjeto $campo): JsonResponse
+    {
+        abort_unless($campo->ativo, 404);
+        $regra = match ($campo->tipo) {
+            'numero' => ['nullable', 'string', 'max:30', 'regex:/^-?\d+([.,]\d+)?$/'],
+            'data' => ['nullable', 'date'],
+            'lista', 'sim_nao' => ['nullable', Rule::in(array_keys($campo->escolhas()))],
+            default => ['nullable', 'string', 'max:500'],
+        };
+        $valor = $request->merge(['valor' => $request->input('valor')])->validate(['valor' => $regra], [
+            'valor.regex' => 'Informe um número (ex.: 12 ou 12,5).',
+            'valor.in' => 'Escolha uma das opções.',
+        ])['valor'] ?? null;
+        $valor = $valor === null ? null : trim($valor);
+
+        if ($valor === null || $valor === '') {
+            ProjetoCampoValor::where('projeto_id', $projeto->id)->where('campo_id', $campo->id)->delete();
+            $valor = null;
+        } else {
+            $registro = ProjetoCampoValor::firstOrNew(['projeto_id' => $projeto->id, 'campo_id' => $campo->id]);
+            $registro->empresa_id = $projeto->empresa_id;
+            $registro->valor = $valor;
+            $registro->save();
+        }
+        Auditoria::registrar('projeto_editado', $projeto, ['codigo' => $projeto->codigo, 'campo' => $campo->nome]);
+
+        return response()->json(['valor' => $valor, 'exibicao' => $campo->exibir($valor)]);
     }
 
     public function foto(Projeto $projeto)

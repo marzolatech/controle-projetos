@@ -425,3 +425,17 @@ th.col-imagem, td.col-imagem { width: 4.2rem; }
 .g-chip { display: inline-block; width: .9rem; height: .6rem; border-radius: 2px; margin-right: .3rem; vertical-align: middle; }
 .g-critica-chip { background: #fff; border: 2px solid #c0392b; box-sizing: border-box; height: .8rem; }
 .g-conflito-chip { background: transparent; border-top: 2px dashed #c0392b; height: 0; }
+
+/* ---- Filtros e visoes da lista de projetos; campos do projeto ---- */
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.filtros-linha { display: flex; flex-wrap: wrap; gap: .8rem 1rem; align-items: flex-end; margin: 0; }
+.filtro { display: flex; flex-direction: column; gap: .25rem; }
+.filtro label { margin: 0; font-size: .8rem; font-weight: 600; color: var(--suave); }
+.filtro input, .filtro select { min-width: 10rem; max-width: 16rem; }
+.filtro-botoes { flex-direction: row; align-items: center; gap: .8rem; }
+.filtro-botoes button { margin: 0; }
+.visoes { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .9rem 0 .4rem; font-size: .9rem; }
+.visao { display: inline-flex; align-items: center; gap: .2rem; background: #eef1f5; border-radius: 1rem; padding: .15rem .3rem .15rem .8rem; }
+.visao.ativa { background: var(--laranja-claro); outline: 1px solid var(--laranja); }
+.visao form { margin: 0; }
+.visao button { margin: 0; padding: 0 .5rem; border-radius: 1rem; }
