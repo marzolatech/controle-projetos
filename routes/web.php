@@ -13,6 +13,7 @@ use App\Http\Controllers\PainelController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\ProjetoController;
 use App\Http\Controllers\RevisaoController;
+use App\Http\Controllers\TarefaController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -57,6 +58,11 @@ Route::middleware(['auth', 'conta-ativa', '2fa'])->group(function () {
         Route::get('{projeto}/estrutura', [ProjetoController::class, 'estrutura'])->middleware('can:projetos.ver')->name('estrutura');
         Route::get('{projeto}/subprojetos', [ProjetoController::class, 'subprojetos'])->middleware('can:projetos.ver')->name('subprojetos');
         Route::get('{projeto}/historico', [ProjetoController::class, 'historico'])->middleware('can:projetos.ver')->name('historico');
+        Route::get('{projeto}/tarefas', [TarefaController::class, 'index'])->middleware('can:projetos.ver')->name('tarefas');
+        Route::post('{projeto}/tarefas', [TarefaController::class, 'store'])->middleware('can:projetos.editar')->name('tarefas.criar');
+        Route::put('{projeto}/tarefas/{tarefa}', [TarefaController::class, 'update'])->middleware('can:projetos.editar')->name('tarefas.atualizar');
+        Route::patch('{projeto}/tarefas/{tarefa}/mover', [TarefaController::class, 'mover'])->middleware(['can:projetos.editar', 'throttle:120,1'])->name('tarefas.mover');
+        Route::delete('{projeto}/tarefas/{tarefa}', [TarefaController::class, 'destroy'])->middleware('can:projetos.editar')->name('tarefas.remover');
         Route::get('{projeto}/foto', [ProjetoController::class, 'foto'])->middleware('can:projetos.ver')->name('foto');
         Route::post('{projeto}/foto', [ProjetoController::class, 'salvarFoto'])->middleware(['can:projetos.editar', 'throttle:20,1'])->name('foto.salvar');
         Route::delete('{projeto}/foto', [ProjetoController::class, 'removerFoto'])->middleware('can:projetos.editar')->name('foto.remover');

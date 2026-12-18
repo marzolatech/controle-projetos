@@ -131,3 +131,11 @@ Nota: certificação ISO só é concedida por organismo certificador acreditado.
 - **Fases em abas:** as 8 fases aparecem como abas navegáveis mesmo sem terem começado. Fases futuras mostram cadeado fechado e seus formulários ficam desabilitados; fase vigente e aprovadas mostram cadeado aberto. O bloqueio também vale no servidor, que só decide a fase vigente. Cada fase mostra o critério para concluir (`config/engenharia.php`) e seus registros.
 - **Componentes no menu lateral:** Resumo e fases, Itens e estrutura, Subprojetos e Histórico viram páginas próprias, acessadas pelo menu à esquerda do projeto. Arquivos, Roteiros e Ferramentas aparecem como "em breve".
 - Requer migração (`projetos.foto_path`): fazer backup manual no painel da Locaweb antes do deploy.
+
+## D49 - Tarefas por fase e quadro Kanban
+
+- Cada projeto tem tarefas (título, descrição, fase, andamento, responsável, início e fim). Andamento: A fazer, Em andamento, Concluída. Início e fim já alimentam o Gantt (próximo passo).
+- O quadro mostra uma coluna por andamento; arrastar o cartão muda a coluna e a ordem (salvo na hora, auditado). Há filtro por fase e destaque para tarefas atrasadas.
+- Mesma regra de bloqueio das fases: não se cria nem altera tarefa de fase futura (o servidor recusa). Leitores só veem.
+- Concluir tarefas não bloqueia a aprovação de fase por enquanto; a aprovação continua sendo decisão de quem aprova.
+- Requer migração (`projeto_tarefas`): backup manual na Locaweb antes do deploy.

@@ -45,6 +45,11 @@ class Projeto extends Model
         return $this->hasMany(ProjetoVinculo::class, 'subprojeto_id');
     }
 
+    public function tarefas(): HasMany
+    {
+        return $this->hasMany(ProjetoTarefa::class, 'projeto_id')->orderBy('ordem')->orderBy('id');
+    }
+
     public function portoes(): HasMany
     {
         return $this->hasMany(ProjetoPortao::class, 'projeto_id')->orderByDesc('id');
