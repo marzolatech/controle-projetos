@@ -8,6 +8,7 @@ use App\Http\Controllers\Empresa\CargoController;
 use App\Http\Controllers\Empresa\DadosEmpresaController;
 use App\Http\Controllers\Empresa\EquipeController;
 use App\Http\Controllers\Empresa\SegmentoController;
+use App\Http\Controllers\GanttController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\PainelController;
 use App\Http\Controllers\PerfilController;
@@ -63,6 +64,10 @@ Route::middleware(['auth', 'conta-ativa', '2fa'])->group(function () {
         Route::put('{projeto}/tarefas/{tarefa}', [TarefaController::class, 'update'])->middleware('can:projetos.editar')->name('tarefas.atualizar');
         Route::patch('{projeto}/tarefas/{tarefa}/mover', [TarefaController::class, 'mover'])->middleware(['can:projetos.editar', 'throttle:120,1'])->name('tarefas.mover');
         Route::delete('{projeto}/tarefas/{tarefa}', [TarefaController::class, 'destroy'])->middleware('can:projetos.editar')->name('tarefas.remover');
+        Route::get('{projeto}/gantt', [GanttController::class, 'index'])->middleware('can:projetos.ver')->name('gantt');
+        Route::post('{projeto}/dependencias', [GanttController::class, 'criarDependencia'])->middleware('can:projetos.editar')->name('dependencias.criar');
+        Route::delete('{projeto}/dependencias/{dependencia}', [GanttController::class, 'removerDependencia'])->middleware('can:projetos.editar')->name('dependencias.remover');
+        Route::post('{projeto}/linha-de-base', [GanttController::class, 'linhaDeBase'])->middleware('can:projetos.aprovar_fase')->name('linha-de-base');
         Route::get('{projeto}/foto', [ProjetoController::class, 'foto'])->middleware('can:projetos.ver')->name('foto');
         Route::post('{projeto}/foto', [ProjetoController::class, 'salvarFoto'])->middleware(['can:projetos.editar', 'throttle:20,1'])->name('foto.salvar');
         Route::delete('{projeto}/foto', [ProjetoController::class, 'removerFoto'])->middleware('can:projetos.editar')->name('foto.remover');

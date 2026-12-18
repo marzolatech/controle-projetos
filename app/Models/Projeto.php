@@ -20,7 +20,7 @@ class Projeto extends Model
 
     protected function casts(): array
     {
-        return ['inicio_previsto' => 'date', 'fim_previsto' => 'date'];
+        return ['inicio_previsto' => 'date', 'fim_previsto' => 'date', 'linha_de_base_em' => 'datetime'];
     }
 
     public function responsavel(): BelongsTo

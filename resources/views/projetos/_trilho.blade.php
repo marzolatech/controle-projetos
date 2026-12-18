@@ -3,6 +3,7 @@
     @foreach ([
         ['chave' => 'resumo', 'rota' => 'projetos.show', 'icone' => 'painel', 'rotulo' => 'Resumo e fases'],
         ['chave' => 'tarefas', 'rota' => 'projetos.tarefas', 'icone' => 'quadro', 'rotulo' => 'Tarefas (quadro)'],
+        ['chave' => 'gantt', 'rota' => 'projetos.gantt', 'icone' => 'grafico', 'rotulo' => 'Cronograma (Gantt)'],
         ['chave' => 'estrutura', 'rota' => 'projetos.estrutura', 'icone' => 'itens', 'rotulo' => 'Itens e estrutura'],
         ['chave' => 'subprojetos', 'rota' => 'projetos.subprojetos', 'icone' => 'ramificacao', 'rotulo' => 'Subprojetos'],
         ['chave' => 'historico', 'rota' => 'projetos.historico', 'icone' => 'historico', 'rotulo' => 'Histórico'],

@@ -17,7 +17,7 @@ class ProjetoTarefa extends Model
 
     protected function casts(): array
     {
-        return ['inicio' => 'date', 'fim' => 'date'];
+        return ['inicio' => 'date', 'fim' => 'date', 'base_inicio' => 'date', 'base_fim' => 'date'];
     }
 
     public function projeto(): BelongsTo
