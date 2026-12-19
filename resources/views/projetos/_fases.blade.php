@@ -3,7 +3,7 @@
     <div class="abas-fase" role="tablist" aria-label="Fases do projeto">
         @foreach ($fases as $n => $nome)
             <button type="button" role="tab" id="aba-fase-{{ $n }}" aria-controls="fase-{{ $n }}" aria-selected="{{ $n === $projeto->fase_atual ? 'true' : 'false' }}" tabindex="{{ $n === $projeto->fase_atual ? 0 : -1 }}" data-fase="{{ $n }}" @class(['aba-fase', 'feita' => $n < $projeto->fase_atual, 'atual' => $n === $projeto->fase_atual, 'futura' => $n > $projeto->fase_atual])>
-                <span>{{ $n }} · {{ $nome }}</span>
+                <span>{{ \App\Models\Projeto::rotuloDaFase($n) }}</span>
                 @if ($n > $projeto->fase_atual)@include('layouts._icone', ['nome' => 'cadeado', 'tamanho' => 14])@endif
             </button>
         @endforeach
@@ -15,7 +15,7 @@
         <div role="tabpanel" id="fase-{{ $n }}" aria-labelledby="aba-fase-{{ $n }}" data-fase="{{ $n }}" @class(['painel-fase', 'bloqueada' => $bloqueada]) @if ($n !== $projeto->fase_atual) hidden @endif>
             <header class="painel-fase-topo">
                 <div>
-                    <h2>Fase {{ $n }} · {{ $nome }}</h2>
+                    <h2>{{ $n === 0 ? $nome : 'Fase '.$n.' · '.$nome }}</h2>
                     <p class="vazio">
                         @if ($bloqueada) Bloqueada: a fase ainda não começou. Os campos ficam liberados quando o projeto chegar aqui.
                         @elseif ($n === $projeto->fase_atual) Fase vigente.

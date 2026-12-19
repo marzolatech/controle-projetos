@@ -181,7 +181,15 @@ Nota: certificação ISO só é concedida por organismo certificador acreditado.
 - **Chave (toggle) em todos os checkboxes**, com rótulo à esquerda e fundo laranja quando ligada. Sem mudar o HTML dos formulários.
 - **Painel sem rolagem da página:** cabeçalho, barra de abas e menu lateral ficam fixos; só o conteúdo rola. O botão de expandir o menu fica na base.
 - **Campos em uma linha** (rótulo à esquerda): busca/visões de projetos, filtro de fase das tarefas, adicionar aprovador, comentário e apontar horas. Menções viram um menu com chaves.
-- **Calendário** ocupa a altura da tela, com setas cinza (as mesmas do menu) e arrasto horizontal: arrastar 50% da largura troca o mês. A navegação de mês das Horas usa as mesmas setas.
+- **Calendário** ocupa a altura da tela, com setas cinza (as mesmas do menu) e arrasto horizontal: arrastar 25% da largura troca o mês (ajustado na D55). A navegação de mês das Horas usa as mesmas setas.
 - **Indicadores** redesenhados (cartões de número, barras com `<progress>`, listas), sem inline style por causa da CSP.
 - **Tela do projeto:** miniatura antes do nome (quadriculado com olho quando não há foto); clicar abre o modal com a foto e o editor (cortar, girar, espelhar, brilho, contraste) que roda no navegador; o servidor continua regravando a imagem sem metadados. Abas das fases em estilo fichário, fundidas ao cartão.
 - Corrigido: a classe `.cartao` antiga (largura de 30 rem) vazava para os cartões do Kanban.
+
+## D55 - Revisão de layout 2
+
+- Nome do projeto editável com um clique no próprio título (a linha "Nome" da ficha saiu, era repetida). Campos em edição acompanham o tamanho do texto, e o botão Salvar fica ao lado.
+- Abas das fases coladas na quina do cartão; a aba selecionada fica por cima e se funde ao cartão.
+- Fase 0 aparece só como "Requisitos" (sem "0 ·") em todo lugar que mostra o rótulo da fase (`Projeto::rotuloDaFase`).
+- Kanban ocupa a altura da tela; as zonas de soltar cobrem a coluna inteira.
+- Cronograma: seletor Dias/Semanas/Meses sem barras, seleção em laranja. Conversa: menção por "pessoas", chave de largura fixa à direita. Calendário: arrasto de 25% troca o mês.

@@ -39,7 +39,7 @@
         area.classList.remove('arrastando');
         if (!foiArrasto) { return; }
 
-        if (Math.abs(dx) >= largura() / 2) {
+        if (Math.abs(dx) >= largura() / 4) {
             var destino = dx > 0 ? area.getAttribute('data-anterior') : area.getAttribute('data-proximo');
             ocupado = true;
             mover(dx > 0 ? largura() : -largura(), true);

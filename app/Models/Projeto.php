@@ -68,6 +68,14 @@ class Projeto extends Model
             : null;
     }
 
+    /** Rotulo de exibicao da fase: "Requisitos" para a fase 0 e "3 · Projeto detalhado" para as demais. */
+    public static function rotuloDaFase(int $fase): string
+    {
+        $nome = config('engenharia.fases')[$fase] ?? '-';
+
+        return $fase === 0 ? $nome : $fase.' · '.$nome;
+    }
+
     public function nomeDaFase(?int $fase = null): string
     {
         return config('engenharia.fases')[$fase ?? $this->fase_atual] ?? '-';

@@ -13,7 +13,7 @@
         <form method="GET" action="{{ route('projetos.index') }}" class="filtros-linha">
             <div class="filtro"><label for="f-q">Buscar</label><input id="f-q" type="search" name="q" value="{{ $filtros['q'] ?? '' }}" maxlength="100" placeholder="Código ou nome"></div>
             <div class="filtro"><label for="f-fase">Fase</label>
-                <select id="f-fase" name="fase"><option value="">Todas</option>@foreach (config('engenharia.fases') as $n => $nome)<option value="{{ $n }}" @selected(($filtros['fase'] ?? null) === $n)>{{ $n }} · {{ $nome }}</option>@endforeach</select></div>
+                <select id="f-fase" name="fase"><option value="">Todas</option>@foreach (config('engenharia.fases') as $n => $nome)<option value="{{ $n }}" @selected(($filtros['fase'] ?? null) === $n)>{{ \App\Models\Projeto::rotuloDaFase($n) }}</option>@endforeach</select></div>
             <div class="filtro"><label for="f-resp">Responsável</label>
                 <select id="f-resp" name="responsavel"><option value="">Todos</option>@foreach ($usuarios as $u)<option value="{{ $u->id }}" @selected(($filtros['responsavel'] ?? null) === $u->id)>{{ $u->name }}</option>@endforeach</select></div>
             @foreach ($campos as $c)
@@ -71,7 +71,7 @@
                         </td>
                         <td><a href="{{ route('projetos.show', $projeto) }}">{{ $projeto->codigo }}</a></td>
                         <td>{{ $projeto->nome }}</td>
-                        <td>{{ $projeto->fase_atual }} · {{ $projeto->nomeDaFase() }}</td>
+                        <td>{{ \App\Models\Projeto::rotuloDaFase($projeto->fase_atual) }}</td>
                         <td>{{ $projeto->responsavel?->name ?? '-' }}</td>
                     </tr>
                 @empty
@@ -91,7 +91,7 @@
                         <span class="ficha-corpo">
                             <small class="ficha-codigo">{{ $projeto->codigo }}</small>
                             <strong>{{ $projeto->nome }}</strong>
-                            <span class="chip-fase">{{ $projeto->fase_atual }} · {{ $projeto->nomeDaFase() }}</span>
+                            <span class="chip-fase">{{ \App\Models\Projeto::rotuloDaFase($projeto->fase_atual) }}</span>
                             <span class="trilha-fases" aria-hidden="true">@for ($i = 0; $i <= \App\Models\Projeto::FASE_MAXIMA; $i++)<i @class(['feito' => $i <= $projeto->fase_atual])></i>@endfor</span>
                             <small>{{ $projeto->responsavel?->name ?? 'Sem responsável' }}</small>
                         </span>

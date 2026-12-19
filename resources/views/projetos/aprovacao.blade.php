@@ -16,7 +16,7 @@
         @if ($aprovadores->isEmpty())
             <p class="vazio">Fluxo não configurado: qualquer pessoa com a permissão "Aprovar fases" decide a fase sozinha.</p>
         @else
-            <p>Fase atual: <strong>{{ $projeto->fase_atual }} · {{ $projeto->nomeDaFase() }}</strong>
+            <p>Fase atual: <strong>{{ \App\Models\Projeto::rotuloDaFase($projeto->fase_atual) }}</strong>
                 @if ($projeto->fase_atual >= \App\Models\Projeto::FASE_MAXIMA) · última fase, sem aprovação pendente.
                 @elseif ($etapaAtual) · aguardando a etapa {{ $etapaAtual }}: {{ $pendentes->map(fn ($p) => $p->usuario->name)->implode(', ') }}.
                 @else · todas as etapas aprovaram. @endif

@@ -46,11 +46,11 @@
                 </select>
                 <label for="para_fase_pai">Este projeto só entra na fase</label>
                 <select id="para_fase_pai" name="para_fase_pai">
-                    @foreach (config('engenharia.fases') as $n => $nome) @if ($n >= 1)<option value="{{ $n }}">{{ $n }} · {{ $nome }}</option>@endif @endforeach
+                    @foreach (config('engenharia.fases') as $n => $nome) @if ($n >= 1)<option value="{{ $n }}">{{ \App\Models\Projeto::rotuloDaFase($n) }}</option>@endif @endforeach
                 </select>
                 <label for="fase_exigida">quando o subprojeto estiver pelo menos na fase</label>
                 <select id="fase_exigida" name="fase_exigida">
-                    @foreach (config('engenharia.fases') as $n => $nome)<option value="{{ $n }}">{{ $n }} · {{ $nome }}</option>@endforeach
+                    @foreach (config('engenharia.fases') as $n => $nome)<option value="{{ $n }}">{{ \App\Models\Projeto::rotuloDaFase($n) }}</option>@endforeach
                 </select>
                 <button type="submit">Vincular subprojeto</button>
             </form>
