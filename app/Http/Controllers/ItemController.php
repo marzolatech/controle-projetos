@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Auditoria;
 use App\Models\Item;
 use App\Models\Projeto;
+use App\Services\EstruturaService;
 use App\Services\RevisaoService;
 use App\Services\Sequencias;
 use Illuminate\Http\RedirectResponse;
@@ -80,6 +81,7 @@ class ItemController extends Controller
         return view('itens.show', [
             'item' => $item->load('revisoes.liberadoPor', 'projetos'),
             'emAberto' => $item->revisaoEmAberto(),
+            'ondeUsado' => EstruturaService::ondeUsado($item),
         ]);
     }
 

@@ -139,6 +139,11 @@ class RevisaoService
                 }
             }
 
+            // Estrutura: montagem precisa de componentes liberados (seguem o modo de projeto e desenvolvimento).
+            foreach (EstruturaService::problemasParaLiberar($revisao) as $problema) {
+                $registrar('projeto_desenvolvimento', $problema);
+            }
+
             // Controle de mudancas: a partir da revisao B, descrever o que mudou.
             if ($revisao->revisao !== 'A' && trim((string) $revisao->descricao_mudanca) === '') {
                 $registrar('controle_mudancas', 'Descreva a mudança desta revisão.');
@@ -164,6 +169,8 @@ class RevisaoService
             foreach (array_keys(config('segmentos.segmentos')) as $id) {
                 $segmentos[$id] = $empresa->modoDoSegmento($id);
             }
+
+            EstruturaService::fixarRevisoes($revisao);
 
             $revisao->liberado_por = $por->id;
             $revisao->liberado_em = now();

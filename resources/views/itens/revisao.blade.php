@@ -56,6 +56,10 @@
         </table>
     @endif
 
+    @if ($item->tipo === 'montagem')
+        @include('itens._estrutura')
+    @endif
+
     @if ($revisao->status === 'rascunho')
         @can('itens.enviar_revisao')
             <form method="POST" action="{{ route('itens.revisoes.enviar', [$item, $revisao->revisao]) }}">
