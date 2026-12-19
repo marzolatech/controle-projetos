@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('titulo', $projeto->codigo.' · '.$projeto->nome)
-@section('classe', 'largo')
+@section('classe', 'tela-cheia')
 @section('trilho')
     @include('projetos._trilho', ['aba' => 'tarefas'])
 @endsection
@@ -10,7 +10,7 @@
         <select id="filtro-fase" name="fase" data-enviar-ao-mudar>
             <option value="">Todas</option>
             @foreach (config('engenharia.fases') as $n => $nome)
-                <option value="{{ $n }}" @selected($faseFiltro === $n)>{{ $n }} · {{ $nome }}</option>
+                <option value="{{ $n }}" @selected($faseFiltro === $n)>{{ \App\Models\Projeto::rotuloDaFase($n) }}</option>
             @endforeach
         </select>
     </form>

@@ -44,6 +44,12 @@
         }
         if (tipo !== 'selecao') { campo.value = valor; }
         campo.className = 'editando-campo';
+        if (campo.tagName === 'INPUT' && campo.type === 'text') {
+            // O campo acompanha o tamanho do que esta escrito; o botao Salvar fica logo ao lado.
+            var ajustar = function () { campo.style.width = Math.min(Math.max(campo.value.length + 2, 8), 70) + 'ch'; };
+            campo.addEventListener('input', ajustar);
+            ajustar();
+        }
         campo.setAttribute('aria-label', 'Editar valor');
         return campo;
     }
@@ -89,7 +95,7 @@
             if (r.ok) {
                 sessao.alvo.setAttribute('data-valor', r.dados.valor === null || r.dados.valor === undefined ? '' : r.dados.valor);
                 mostrar(sessao.alvo, r.dados.exibicao);
-                if (r.dados.titulo) {
+                if (r.dados.titulo && !sessao.alvo.closest('h1')) {
                     var titulo = document.querySelector('.titulo-pagina h1');
                     if (titulo) { titulo.textContent = r.dados.titulo; }
                 }

@@ -16,7 +16,7 @@ class IndicadoresController extends Controller
     public function index(Request $request): View
     {
         $projetos = Projeto::with('responsavel')->get();
-        $fases = collect(config('engenharia.fases'))->map(fn ($nome, $n) => ['rotulo' => $n.' · '.$nome, 'valor' => $projetos->where('fase_atual', $n)->count()])->values();
+        $fases = collect(config('engenharia.fases'))->map(fn ($nome, $n) => ['rotulo' => Projeto::rotuloDaFase((int) $n), 'valor' => $projetos->where('fase_atual', $n)->count()])->values();
 
         $tarefas = ProjetoTarefa::with('projeto')->get();
         $status = collect(config('engenharia.tarefa_status'))->map(fn ($rotulo, $chave) => ['chave' => $chave, 'rotulo' => $rotulo, 'valor' => $tarefas->where('status', $chave)->count()])->values();

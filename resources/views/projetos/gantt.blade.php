@@ -7,7 +7,6 @@
 @section('acoes-topo')
     <nav class="escalas" aria-label="Escala do cronograma">
         @foreach (['dia' => 'Dias', 'semana' => 'Semanas', 'mes' => 'Meses'] as $chave => $rotulo)
-            @if (! $loop->first)<span class="escalas-barra" aria-hidden="true">|</span>@endif
             <a href="{{ route('projetos.gantt', ['projeto' => $projeto, 'escala' => $chave, 'abrir' => implode(',', $abertos)]) }}" @class(['ativo' => $escala === $chave]) @if ($escala === $chave) aria-current="true" @endif>{{ $rotulo }}</a>
         @endforeach
     </nav>

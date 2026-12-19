@@ -116,7 +116,7 @@ class Gantt
             $datadas = $grupo->filter(fn ($t) => $t->inicio && $t->fim);
             $linhas[] = self::linha([
                 'tipo' => 'fase', 'nivel' => $nivel,
-                'rotulo' => $fase.' · '.$projeto->nomeDaFase((int) $fase),
+                'rotulo' => Projeto::rotuloDaFase((int) $fase),
                 'inicio' => $datadas->min('inicio'), 'fim' => $datadas->max('fim'),
             ]);
             foreach ($grupo as $t) {

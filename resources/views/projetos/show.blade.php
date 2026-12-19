@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('titulo', $projeto->codigo.' · '.$projeto->nome)
+@section('titulo_html')<span class="titulo-codigo">{{ $projeto->codigo }} ·</span> @include('projetos._editavel', ['campo' => 'nome', 'tipo' => 'texto', 'valor' => $projeto->nome, 'exibicao' => $projeto->nome])@endsection
 @section('classe', 'largo')
 @section('trilho')
     @include('projetos._trilho', ['aba' => 'resumo'])
@@ -18,8 +19,6 @@
     @include('projetos._foto_modal')
     <section class="painel-card ficha-projeto">
         <dl class="ficha-dados">
-            <dt>Nome</dt>
-            <dd>@include('projetos._editavel', ['campo' => 'nome', 'tipo' => 'texto', 'valor' => $projeto->nome, 'exibicao' => $projeto->nome])</dd>
             <dt>Descrição</dt>
             <dd>@include('projetos._editavel', ['campo' => 'descricao', 'tipo' => 'texto-longo', 'valor' => $projeto->descricao, 'exibicao' => $projeto->descricao, 'vazio' => 'Clique para descrever o projeto'])</dd>
             <dt>Responsável</dt>

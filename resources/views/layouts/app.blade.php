@@ -102,7 +102,7 @@
     <main class="conteudo @yield('classe')">
         <div class="titulo-pagina">
             @yield('miniatura')
-            <h1>@yield('titulo')</h1>
+            <h1>@hasSection('titulo_html')@yield('titulo_html')@else @yield('titulo')@endif</h1>
             <div class="acoes-pagina">@yield('acoes-topo')</div>
         </div>
         @yield('conteudo')

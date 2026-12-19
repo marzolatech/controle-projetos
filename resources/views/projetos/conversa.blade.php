@@ -17,7 +17,7 @@
                 <div class="filtro">
                     <span class="rotulo-filtro">Mencionar</span>
                     <details class="menu-mencoes">
-                        <summary>Escolher colegas</summary>
+                        <summary>Escolher pessoas</summary>
                         <div class="menu-mencoes-lista">
                             @foreach ($usuarios as $u)
                                 @if ($u->id !== auth()->id())
