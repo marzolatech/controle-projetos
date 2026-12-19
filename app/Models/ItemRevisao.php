@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\PertenceAEmpresa;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use LogicException;
 
 /**
@@ -86,7 +87,7 @@ class ItemRevisao extends Model
         $dados = $this->dados_tecnicos ?? [];
         ksort($dados);
 
-        return [
+        $conteudo = [
             'item' => $item->codigo,
             'tipo' => $item->tipo,
             'unidade' => $item->unidade,
@@ -95,6 +96,24 @@ class ItemRevisao extends Model
             'descricao_mudanca' => $this->descricao_mudanca,
             'dados_tecnicos' => $dados,
         ];
+
+        // So entra no hash quando ha estrutura: revisoes antigas mantem o hash que ja tinham.
+        $linhas = $this->linhas()->with('filho')->get();
+        if ($linhas->isNotEmpty()) {
+            $conteudo['estrutura'] = $linhas->map(fn ($l) => [
+                'filho' => $l->filho->codigo,
+                'revisao' => $l->revisao_filha,
+                'quantidade' => $l->quantidade === null ? null : (string) (float) $l->quantidade,
+                'balao' => $l->balao,
+            ])->all();
+        }
+
+        return $conteudo;
+    }
+
+    public function linhas(): HasMany
+    {
+        return $this->hasMany(EstruturaLinha::class, 'revisao_id')->orderBy('ordem')->orderBy('id');
     }
 
     public function calcularHash(): string

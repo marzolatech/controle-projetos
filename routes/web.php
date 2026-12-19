@@ -13,6 +13,7 @@ use App\Http\Controllers\Empresa\CargoController;
 use App\Http\Controllers\Empresa\DadosEmpresaController;
 use App\Http\Controllers\Empresa\EquipeController;
 use App\Http\Controllers\Empresa\SegmentoController;
+use App\Http\Controllers\EstruturaController;
 use App\Http\Controllers\GanttController;
 use App\Http\Controllers\HoraController;
 use App\Http\Controllers\IndicadoresController;
@@ -127,6 +128,9 @@ Route::middleware(['auth', 'conta-ativa', '2fa'])->group(function () {
         Route::get('{item}/revisoes/{revisao}', [RevisaoController::class, 'show'])->middleware('can:itens.ver')->name('revisoes.show');
         Route::put('{item}/revisoes/{revisao}', [RevisaoController::class, 'update'])->middleware('can:itens.editar')->name('revisoes.update');
         Route::delete('{item}/revisoes/{revisao}', [RevisaoController::class, 'apagar'])->middleware('can:itens.editar')->name('revisoes.apagar');
+        Route::post('{item}/revisoes/{revisao}/estrutura', [EstruturaController::class, 'store'])->middleware('can:estruturas.editar')->name('estrutura.store');
+        Route::put('{item}/revisoes/{revisao}/estrutura/{linha}', [EstruturaController::class, 'update'])->middleware('can:estruturas.editar')->name('estrutura.update');
+        Route::delete('{item}/revisoes/{revisao}/estrutura/{linha}', [EstruturaController::class, 'destroy'])->middleware('can:estruturas.editar')->name('estrutura.destroy');
         Route::post('{item}/revisoes/{revisao}/enviar', [RevisaoController::class, 'enviar'])->middleware('can:itens.enviar_revisao')->name('revisoes.enviar');
         Route::post('{item}/revisoes/{revisao}/devolver', [RevisaoController::class, 'devolver'])->middleware('can:itens.liberar')->name('revisoes.devolver');
         Route::post('{item}/revisoes/{revisao}/liberar', [RevisaoController::class, 'liberar'])->middleware('can:itens.liberar')->name('revisoes.liberar');

@@ -32,6 +32,26 @@
         </tbody>
     </table>
 
+    <h2>Onde é usado</h2>
+    @if ($ondeUsado->isEmpty())
+        <p>Este item não está em nenhuma estrutura.</p>
+    @else
+        <table>
+            <thead><tr><th>Montagem</th><th>Rev. da montagem</th><th>Situação</th><th>Rev. usada</th><th>Qtd.</th></tr></thead>
+            <tbody>
+            @foreach ($ondeUsado as $uso)
+                <tr>
+                    <td><a href="{{ route('itens.show', $uso->revisao->item) }}">{{ $uso->revisao->item->codigo }}</a> · {{ $uso->revisao->item->descricao }}</td>
+                    <td><a href="{{ route('itens.revisoes.show', [$uso->revisao->item, $uso->revisao->revisao]) }}">{{ $uso->revisao->revisao }}</a></td>
+                    <td>{{ $uso->revisao->nomeDoStatus() }}</td>
+                    <td>{{ $uso->revisao_filha ?? 'vigente' }}</td>
+                    <td>{{ $uso->quantidade === null ? 'conforme necessário' : rtrim(rtrim(number_format((float) $uso->quantidade, 4, ',', '.'), '0'), ',') }}</td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
+    @endif
+
     @can('itens.editar')
         @if (! $emAberto)
             <form method="POST" action="{{ route('itens.revisoes.nova', $item) }}">

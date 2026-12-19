@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Item;
 use App\Models\ItemRevisao;
+use App\Services\EstruturaService;
 use App\Services\RevisaoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,7 +16,12 @@ class RevisaoController extends Controller
     {
         $registro = $this->revisao($item, $revisao);
 
+        $montagem = $item->tipo === 'montagem';
+
         return view('itens.revisao', [
+            'arvore' => $montagem && request('vista') === 'arvore' ? EstruturaService::arvore($registro) : [],
+            'consolidada' => $montagem && request('vista') === 'consolidada' ? EstruturaService::consolidada($registro) : ['itens' => [], 'consumiveis' => []],
+            'candidatos' => $montagem && $registro->editavel() ? Item::where('id', '!=', $item->id)->orderBy('codigo')->limit(1000)->get() : collect(),
             'item' => $item,
             'revisao' => $registro,
             'checklist' => $registro->checklist(),

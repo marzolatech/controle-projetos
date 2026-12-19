@@ -193,3 +193,13 @@ Nota: certificação ISO só é concedida por organismo certificador acreditado.
 - Fase 0 aparece só como "Requisitos" (sem "0 ·") em todo lugar que mostra o rótulo da fase (`Projeto::rotuloDaFase`).
 - Kanban ocupa a altura da tela; as zonas de soltar cobrem a coluna inteira.
 - Cronograma: seletor Dias/Semanas/Meses sem barras, seleção em laranja. Conversa: menção por "pessoas", chave de largura fixa à direita. Calendário: arrasto de 25% troca o mês.
+## D56 - Estrutura (BOM) multinível e consumíveis genéricos
+
+- **Estrutura só em montagem.** Cada linha liga a revisão da montagem a um item filho, com quantidade, balão e observação. Peças e comprados não têm estrutura.
+- **Só muda em rascunho.** Em revisão, liberada ou obsoleta a estrutura fica travada (guarda no modelo e no serviço).
+- **Revisão do filho fixada na liberação.** Antes disso a linha acompanha a revisão vigente do filho. Ao liberar a montagem, a letra de cada filho é gravada e a estrutura entra no hash (só quando há linhas, para não mudar o hash de revisões antigas).
+- **Liberação:** montagem sem componentes ou com filho sem revisão liberada segue o modo do segmento Projeto e desenvolvimento (obrigatório bloqueia, aviso alerta).
+- **Sem referência circular:** antes de incluir, o sistema verifica se o filho já contém a montagem em qualquer nível (revisão corrente de cada item).
+- **Vistas:** nível único (edição), árvore (multinível, com a revisão usada) e lista consolidada (folhas somadas por item; consumíveis à parte). Em Itens, "Onde é usado" lista as montagens que contêm o item.
+- **Consumível genérico** (cola instantânea, fita isolante etc.): novo tipo de item. A quantidade é opcional ("conforme necessário"). Entra na estrutura, mas não na soma de quantidades. Não há custo nem estoque, por escopo (sem ERP).
+- Requer migração (`estrutura_linhas`).

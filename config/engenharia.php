@@ -39,6 +39,7 @@ return [
         'montagem' => 'Montagem',
         'comprado' => 'Item comprado',
         'materia_prima' => 'Matéria-prima',
+        'consumivel' => 'Consumível genérico',
     ],
 
     'unidades' => ['un' => 'un', 'kg' => 'kg', 'g' => 'g', 'm' => 'm', 'mm' => 'mm', 'l' => 'l', 'ml' => 'ml', 'm2' => 'm²', 'par' => 'par', 'jogo' => 'jogo'],
@@ -71,6 +72,9 @@ return [
         ],
         'materia_prima' => [
             'especificacao' => 'Especificação do material informada',
+        ],
+        'consumivel' => [
+            'especificacao' => 'Descrição do uso informada (ex.: cola instantânea, fita isolante)',
         ],
     ],
 
