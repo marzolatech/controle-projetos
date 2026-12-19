@@ -5,6 +5,9 @@
 
     RewriteEngine On
 
+    # Enderecos de css/js com versao no caminho (/v1a2b3c4d/css/app.css) apontam para o arquivo de verdade
+    RewriteRule ^v[0-9a-f]{8}/((?:css|js)/[A-Za-z0-9._-]+\.(?:css|js))$ $1 [L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

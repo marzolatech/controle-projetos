@@ -173,6 +173,10 @@ class AutenticacaoTest extends TestCase
 
     public function test_css_e_js_levam_a_versao_do_arquivo_para_nao_usar_copia_antiga(): void
     {
-        $this->get('/login')->assertOk()->assertSee('css/app.css?v=', false)->assertSee('js/senha-olho.js?v=', false);
+        $this->get('/login')->assertOk()->assertSeeText('Acesso ao sistema');
+
+        $html = $this->get('/login')->getContent();
+        $this->assertMatchesRegularExpression('#/v[0-9a-f]{8}/css/app\.css#', $html);
+        $this->assertMatchesRegularExpression('#/v[0-9a-f]{8}/js/senha-olho\.js#', $html);
     }
 }

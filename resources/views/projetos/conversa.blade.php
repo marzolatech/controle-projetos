@@ -10,25 +10,36 @@
         <section class="painel-card">
             <h2 class="secao">Novo comentário</h2>
             @if ($errors->any())<div class="erro" role="alert">{{ $errors->first() }}</div>@endif
-            <form method="POST" action="{{ route('projetos.comentarios.criar', $projeto) }}">
+            <form method="POST" action="{{ route('projetos.comentarios.criar', $projeto) }}" class="filtros-linha formulario-linha">
                 @csrf
-                <label for="c-texto">Comentário</label>
-                <textarea id="c-texto" name="texto" rows="3" maxlength="3000" required>{{ old('texto') }}</textarea>
-                <label for="c-tarefa">Sobre a tarefa (opcional)</label>
-                <select id="c-tarefa" name="tarefa_id"><option value="">Projeto em geral</option>@foreach ($tarefas as $t)<option value="{{ $t->id }}" @selected((int) old('tarefa_id', $tarefaFiltro) === $t->id)>{{ $t->titulo }}</option>@endforeach</select>
-                <label for="c-mencoes">Mencionar colegas (segure Ctrl para escolher vários)</label>
-                <select id="c-mencoes" name="mencionados[]" multiple size="4">@foreach ($usuarios as $u)@if ($u->id !== auth()->id())<option value="{{ $u->id }}">{{ $u->name }}</option>@endif @endforeach</select>
-                <button type="submit">Publicar</button>
+                <div class="filtro filtro-cresce"><label for="c-texto">Comentário</label><textarea id="c-texto" name="texto" rows="1" maxlength="3000" required>{{ old('texto') }}</textarea></div>
+                <div class="filtro"><label for="c-tarefa">Tarefa</label><select id="c-tarefa" name="tarefa_id"><option value="">Projeto em geral</option>@foreach ($tarefas as $t)<option value="{{ $t->id }}" @selected((int) old('tarefa_id', $tarefaFiltro) === $t->id)>{{ $t->titulo }}</option>@endforeach</select></div>
+                <div class="filtro">
+                    <span class="rotulo-filtro">Mencionar</span>
+                    <details class="menu-mencoes">
+                        <summary>Escolher colegas</summary>
+                        <div class="menu-mencoes-lista">
+                            @foreach ($usuarios as $u)
+                                @if ($u->id !== auth()->id())
+                                    <label class="opcao"><input type="checkbox" name="mencionados[]" value="{{ $u->id }}"> {{ $u->name }}</label>
+                                @endif
+                            @endforeach
+                        </div>
+                    </details>
+                </div>
+                <div class="filtro filtro-botoes"><button type="submit">Publicar</button></div>
             </form>
         </section>
     @endcan
 
     <section class="painel-card">
+        <div class="cabecalho-secao">
         <h2 class="secao">Conversa</h2>
         <form method="GET" action="{{ route('projetos.conversa', $projeto) }}" class="linha filtro-fase">
             <label for="f-tarefa">Ver</label>
             <select id="f-tarefa" name="tarefa" data-enviar-ao-mudar><option value="">Tudo</option>@foreach ($tarefas as $t)<option value="{{ $t->id }}" @selected($tarefaFiltro === $t->id)>{{ $t->titulo }}</option>@endforeach</select>
         </form>
+        </div>
         @forelse ($comentarios as $c)
             <article class="comentario">
                 <header><strong>{{ $c->usuario->name }}</strong> · {{ $c->created_at->timezone('America/Sao_Paulo')->format('d/m/Y H:i') }}

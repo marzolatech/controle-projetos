@@ -1,13 +1,8 @@
 @extends('layouts.app')
 @section('titulo', 'Projetos')
 @section('acoes-topo')
-    <label class="chave" title="Alternar entre lista e fichas">
-        <span>Lista</span>
-        <input type="checkbox" id="ver-fichas" role="switch">
-        <i class="chave-trilho" aria-hidden="true"></i>
-        <span>Fichas</span>
-    </label>
-    <label class="marcar-imagens"><input type="checkbox" id="ver-imagens" checked> Imagens</label>
+    <label class="chave" title="Alternar entre lista e fichas"><span>Lista</span><input type="checkbox" id="ver-fichas" role="switch"><span>Fichas</span></label>
+    <label class="marcar-imagens"><span>Imagens</span><input type="checkbox" id="ver-imagens" checked></label>
     @can('projetos.criar')
         <button type="button" class="botao-icone" data-modal="novo-projeto">Novo projeto</button>
     @endcan

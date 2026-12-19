@@ -174,3 +174,14 @@ Nota: certificação ISO só é concedida por organismo certificador acreditado.
 - **Atividade:** linha do tempo do projeto montada da trilha de auditoria, sem editar nada. Mostra resumo curto de cada evento (sem parecer completo).
 - **Horas:** apontamento por data (1:30 ou 1,5), com tarefa opcional; totais do mês por pessoa e por tarefa. Não aceita data futura nem mais de 24 horas por registro. Cada pessoa remove os seus; administrador remove qualquer um.
 - Requer migração (`projeto_comentarios`, `projeto_horas`).
+
+## D54 - Revisão de layout 1 e CSS/JS versionados pelo caminho
+
+- **Causa dos "estilos que não chegavam" em homologação:** o servidor entregava um `app.css` antigo (só valiam as regras até o bloco anterior ao Projetos v2). A versão ia na query (`?v=`), que caches de borda/hospedagem compartilhada costumam ignorar. Agora a versão vai no **caminho** (`/v1a2b3c4d/css/app.css`): o `.htaccess` remove o prefixo e cada mudança vira um endereço novo. Rota de apoio `assets.versionado` cobre o servidor embutido do PHP.
+- **Chave (toggle) em todos os checkboxes**, com rótulo à esquerda e fundo laranja quando ligada. Sem mudar o HTML dos formulários.
+- **Painel sem rolagem da página:** cabeçalho, barra de abas e menu lateral ficam fixos; só o conteúdo rola. O botão de expandir o menu fica na base.
+- **Campos em uma linha** (rótulo à esquerda): busca/visões de projetos, filtro de fase das tarefas, adicionar aprovador, comentário e apontar horas. Menções viram um menu com chaves.
+- **Calendário** ocupa a altura da tela, com setas cinza (as mesmas do menu) e arrasto horizontal: arrastar 50% da largura troca o mês. A navegação de mês das Horas usa as mesmas setas.
+- **Indicadores** redesenhados (cartões de número, barras com `<progress>`, listas), sem inline style por causa da CSP.
+- **Tela do projeto:** miniatura antes do nome (quadriculado com olho quando não há foto); clicar abre o modal com a foto e o editor (cortar, girar, espelhar, brilho, contraste) que roda no navegador; o servidor continua regravando a imagem sem metadados. Abas das fases em estilo fichário, fundidas ao cartão.
+- Corrigido: a classe `.cartao` antiga (largura de 30 rem) vazava para os cartões do Kanban.

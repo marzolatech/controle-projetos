@@ -149,7 +149,7 @@ class ProjetosMediaPrioridadeTest extends TestCase
         $this->post("/projetos/{$p->id}/horas", ['data' => now()->format('Y-m-d'), 'duracao' => '3']);
         $this->post("/projetos/{$p->id}/aprovadores", ['user_id' => $u->id, 'etapa' => 1, 'prazo_dias' => 1]);
 
-        $this->get('/projetos/indicadores')->assertOk()->assertSee('Tarefas atrasadas')->assertSee('Atrasada demais')->assertSee('<svg class="barras"', false)->assertSee('(você)', false);
+        $this->get('/projetos/indicadores')->assertOk()->assertSee('Tarefas atrasadas')->assertSee('Atrasada demais')->assertSee('class="lista-barras"', false)->assertSee('(você)', false);
 
         $outra = $this->usuario($this->empresa('Outra'));
         $this->actingAs($outra)->get('/projetos/indicadores')->assertOk()->assertDontSee('Atrasada demais');

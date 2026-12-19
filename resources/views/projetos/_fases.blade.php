@@ -1,5 +1,5 @@
 @php($fases = config('engenharia.fases'))
-<section class="painel-card fases-projeto" id="fases-projeto" data-fase-atual="{{ $projeto->fase_atual }}">
+<section class="fases-projeto" id="fases-projeto" data-fase-atual="{{ $projeto->fase_atual }}">
     <div class="abas-fase" role="tablist" aria-label="Fases do projeto">
         @foreach ($fases as $n => $nome)
             <button type="button" role="tab" id="aba-fase-{{ $n }}" aria-controls="fase-{{ $n }}" aria-selected="{{ $n === $projeto->fase_atual ? 'true' : 'false' }}" tabindex="{{ $n === $projeto->fase_atual ? 0 : -1 }}" data-fase="{{ $n }}" @class(['aba-fase', 'feita' => $n < $projeto->fase_atual, 'atual' => $n === $projeto->fase_atual, 'futura' => $n > $projeto->fase_atual])>
@@ -9,6 +9,7 @@
         @endforeach
     </div>
 
+    <div class="painel-card fases-corpo">
     @foreach ($fases as $n => $nome)
         @php($bloqueada = $n > $projeto->fase_atual)
         <div role="tabpanel" id="fase-{{ $n }}" aria-labelledby="aba-fase-{{ $n }}" data-fase="{{ $n }}" @class(['painel-fase', 'bloqueada' => $bloqueada]) @if ($n !== $projeto->fase_atual) hidden @endif>
@@ -79,6 +80,7 @@
             </table>
         </div>
     @endforeach
+    </div>
 </section>
 @push('scripts')
     <script src="{{ \App\Support\Assets::url('js/abas-fases.js') }}" defer></script>

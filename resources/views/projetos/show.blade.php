@@ -4,29 +4,19 @@
 @section('trilho')
     @include('projetos._trilho', ['aba' => 'resumo'])
 @endsection
+@section('miniatura')
+    <button type="button" @class(['miniatura-projeto', 'sem-foto' => ! $projeto->fotoUrl()]) data-modal="foto-projeto" title="{{ $projeto->fotoUrl() ? 'Ver a foto do projeto' : 'Este projeto ainda não tem foto' }}" aria-label="Foto do projeto {{ $projeto->codigo }}">
+        @if ($projeto->fotoUrl())
+            <img src="{{ $projeto->fotoUrl() }}" alt="" width="56" height="56">
+        @else
+            @include('layouts._icone', ['nome' => 'olho', 'tamanho' => 26])
+        @endif
+    </button>
+@endsection
 @section('conteudo')
     @include('_mensagens')
+    @include('projetos._foto_modal')
     <section class="painel-card ficha-projeto">
-        <div class="ficha-foto">
-            @if ($projeto->fotoUrl())
-                <img src="{{ $projeto->fotoUrl() }}" alt="Foto do projeto {{ $projeto->codigo }}" width="160" height="160">
-            @else
-                <span class="foto-vazia" role="img" aria-label="Projeto sem foto">@include('layouts._icone', ['nome' => 'projetos', 'tamanho' => 48])</span>
-            @endif
-            @can('projetos.editar')
-                <form method="POST" action="{{ route('projetos.foto.salvar', $projeto) }}" enctype="multipart/form-data" class="foto-envio">
-                    @csrf
-                    <label class="botao-arquivo" for="foto-projeto">{{ $projeto->foto_path ? 'Trocar foto' : 'Adicionar foto' }}</label>
-                    <input id="foto-projeto" type="file" name="foto" accept="image/jpeg,image/png,image/webp" data-envio-automatico>
-                </form>
-                @if ($projeto->foto_path)
-                    <form method="POST" action="{{ route('projetos.foto.remover', $projeto) }}" class="foto-envio">
-                        @csrf @method('DELETE')
-                        <button type="submit" class="secundario">Remover foto</button>
-                    </form>
-                @endif
-            @endcan
-        </div>
         <dl class="ficha-dados">
             <dt>Nome</dt>
             <dd>@include('projetos._editavel', ['campo' => 'nome', 'tipo' => 'texto', 'valor' => $projeto->nome, 'exibicao' => $projeto->nome])</dd>
